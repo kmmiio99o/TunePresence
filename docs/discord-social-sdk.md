@@ -26,6 +26,10 @@ and a bearer token that can access it:
 - `DISCORD_SOCIAL_SDK_DOWNLOAD_URL`
 - `DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN`
 
+The URL must remain valid when each workflow runs. Short-lived signed URLs
+expire; replace the Actions secret before running a workflow if its URL has
+expired. Prefer a stable HTTPS endpoint that can provide a fresh SDK download.
+
 The workflows download the SDK artifact and extract the Prefab-enabled AAR into
 the expected local path for the duration of the job. The download may be the
 AAR itself or a ZIP bundle containing `discord_partner_sdk.aar`. Do not add the

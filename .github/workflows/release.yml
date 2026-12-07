@@ -55,10 +55,14 @@ jobs:
             exit 1
           fi
           SDK_ARCHIVE="$RUNNER_TEMP/discord-social-sdk-download"
-          curl --fail --silent --show-error --location --retry 3 \
+          if ! HTTP_STATUS=$(curl --fail --silent --show-error --location --retry 3 \
+            --write-out '%{http_code}' \
             --header "Authorization: Bearer ${SDK_DOWNLOAD_TOKEN}" \
             "$SDK_DOWNLOAD_URL" \
-            --output "$SDK_ARCHIVE"
+            --output "$SDK_ARCHIVE"); then
+            echo "::error::Discord SDK download failed (HTTP ${HTTP_STATUS:-unknown}). Refresh DISCORD_SOCIAL_SDK_DOWNLOAD_URL if it is a short-lived signed URL, or configure a stable download endpoint."
+            exit 1
+          fi
           python3 scripts/extract_discord_sdk_aar.py \
             "$SDK_ARCHIVE" app/libs/discord_partner_sdk.aar
 
