@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">アクセスとバックグラウンド</string>
     <string name="settings_group_privacy">プライバシー</string>
     <string name="settings_cancel">キャンセル</string>
+    <string name="about_update_title">アプリの更新</string>
+    <string name="about_update_description">TunePresence の最新署名版を確認します。</string>
+    <string name="about_update_checking">更新を確認しています…</string>
+    <string name="about_update_current">TunePresence は最新です。</string>
+    <string name="about_update_available">バージョン %1$s を利用できます。</string>
+    <string name="about_update_check">再確認</string>
+    <string name="about_update_download">更新をダウンロード</string>
+    <string name="about_update_downloading">ダウンロードと検証中…</string>
+    <string name="about_update_ready">SHA-256 を確認しました。Android のインストーラーで更新を続けてください。</string>
+    <string name="about_update_allow_install_summary">Android の設定で TunePresence にアプリのインストールを許可し、戻ってください。</string>
+    <string name="about_update_allow_install">インストールを許可</string>
+    <string name="about_update_install">更新をインストール</string>
+    <string name="about_update_release_notes">リリースノート</string>
+    <string name="about_update_checksum_error">SHA-256 の検証に失敗しました。インストールは行われていません。</string>
+    <string name="about_update_incompatible">このリリースは現在の TunePresence と互換性がありません。</string>
+    <string name="about_update_signature_error">別のキーで署名された更新のため、このインストールには適用できません。</string>
+    <string name="about_update_installer_error">Android のインストーラーを開けませんでした。ダウンロードしたリリースを手動で開いてください。</string>
+    <string name="about_update_installed_apk_error">更新を確認するためのインストール済みアプリを読み取れませんでした。</string>
+    <string name="about_update_error">更新を確認またはダウンロードできませんでした。接続を確認して再試行してください。</string>
 </resources>

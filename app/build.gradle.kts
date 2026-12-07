@@ -3,6 +3,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val appVersionCode = providers.gradleProperty("releaseVersionCode")
+    .map { it.toInt() }
+    .orElse(10000000)
+val appVersionName = providers.gradleProperty("releaseVersionName")
+    .orElse("0.1.0")
+
 android {
     namespace = "dev.zaveqo.tunepresence"
     compileSdk {
@@ -15,8 +21,8 @@ android {
         applicationId = "dev.zaveqo.tunepresence"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode.get()
+        versionName = appVersionName.get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("long", "DISCORD_APPLICATION_ID", "1393926887562285160L")

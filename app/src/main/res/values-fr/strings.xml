@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">Accès et arrière-plan</string>
     <string name="settings_group_privacy">Confidentialité</string>
     <string name="settings_cancel">Annuler</string>
+    <string name="about_update_title">Mises à jour de l’application</string>
+    <string name="about_update_description">Rechercher la dernière version signée de TunePresence.</string>
+    <string name="about_update_checking">Recherche de mises à jour…</string>
+    <string name="about_update_current">TunePresence est à jour.</string>
+    <string name="about_update_available">La version %1$s est disponible.</string>
+    <string name="about_update_check">Vérifier à nouveau</string>
+    <string name="about_update_download">Télécharger la mise à jour</string>
+    <string name="about_update_downloading">Téléchargement et vérification…</string>
+    <string name="about_update_ready">SHA-256 vérifié. Continuez dans l’installateur Android pour mettre à jour.</string>
+    <string name="about_update_allow_install_summary">Autorisez TunePresence à installer des applications dans les paramètres Android, puis revenez ici.</string>
+    <string name="about_update_allow_install">Autoriser l’installation</string>
+    <string name="about_update_install">Installer la mise à jour</string>
+    <string name="about_update_release_notes">Notes de version</string>
+    <string name="about_update_checksum_error">La vérification SHA-256 a échoué. Rien n’a été installé.</string>
+    <string name="about_update_incompatible">Cette version n’est pas compatible avec cette installation de TunePresence.</string>
+    <string name="about_update_signature_error">Cette mise à jour est signée avec une autre clé et ne peut pas mettre à jour cette installation.</string>
+    <string name="about_update_installer_error">Android n’a pas pu ouvrir l’installateur. Essayez d’ouvrir manuellement la version téléchargée.</string>
+    <string name="about_update_installed_apk_error">Impossible de lire l’application installée pour vérifier cette mise à jour.</string>
+    <string name="about_update_error">Impossible de vérifier ou télécharger la mise à jour. Vérifiez votre connexion et réessayez.</string>
 </resources>

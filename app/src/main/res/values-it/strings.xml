@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">Accesso e attività in background</string>
     <string name="settings_group_privacy">Privacy</string>
     <string name="settings_cancel">Annulla</string>
+    <string name="about_update_title">Aggiornamenti dell’app</string>
+    <string name="about_update_description">Cerca l’ultima versione firmata di TunePresence.</string>
+    <string name="about_update_checking">Ricerca aggiornamenti…</string>
+    <string name="about_update_current">TunePresence è aggiornato.</string>
+    <string name="about_update_available">È disponibile la versione %1$s.</string>
+    <string name="about_update_check">Controlla di nuovo</string>
+    <string name="about_update_download">Scarica aggiornamento</string>
+    <string name="about_update_downloading">Download e verifica in corso…</string>
+    <string name="about_update_ready">SHA-256 verificato. Continua nell’installer di Android per aggiornare.</string>
+    <string name="about_update_allow_install_summary">Consenti a TunePresence di installare app nelle impostazioni Android, poi torna qui.</string>
+    <string name="about_update_allow_install">Consenti installazione</string>
+    <string name="about_update_install">Installa aggiornamento</string>
+    <string name="about_update_release_notes">Note di rilascio</string>
+    <string name="about_update_checksum_error">La verifica SHA-256 del download non è riuscita. Non è stato installato nulla.</string>
+    <string name="about_update_incompatible">Questa versione non è compatibile con questa installazione di TunePresence.</string>
+    <string name="about_update_signature_error">Questo aggiornamento è firmato con una chiave diversa e non può aggiornare questa installazione.</string>
+    <string name="about_update_installer_error">Android non è riuscito ad aprire l’installer. Prova ad aprire manualmente la versione scaricata.</string>
+    <string name="about_update_installed_apk_error">Impossibile leggere l’app installata per verificare questo aggiornamento.</string>
+    <string name="about_update_error">Impossibile controllare o scaricare l’aggiornamento. Controlla la connessione e riprova.</string>
 </resources>

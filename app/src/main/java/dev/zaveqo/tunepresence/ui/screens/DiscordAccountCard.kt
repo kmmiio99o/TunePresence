@@ -1,7 +1,6 @@
 package dev.zaveqo.tunepresence.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,12 +33,11 @@ internal fun DiscordAccountCard(
     profile: DiscordAccountProfile?,
     loading: Boolean,
     loadFailed: Boolean,
-    onReconnect: () -> Unit
+    onReauthorize: () -> Unit
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = loadFailed, onClick = onReconnect),
+        onClick = onReauthorize,
+        modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.large
     ) {
@@ -101,15 +98,10 @@ internal fun DiscordAccountCard(
                     modifier = Modifier.size(22.dp),
                     strokeWidth = 2.dp
                 )
-                loadFailed -> Icon(
+                else -> Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                else -> Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }

@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">Dostęp i działanie w tle</string>
     <string name="settings_group_privacy">Prywatność</string>
     <string name="settings_cancel">Anuluj</string>
+    <string name="about_update_title">Aktualizacje aplikacji</string>
+    <string name="about_update_description">Sprawdź najnowsze podpisane wydanie TunePresence.</string>
+    <string name="about_update_checking">Sprawdzanie aktualizacji…</string>
+    <string name="about_update_current">TunePresence jest aktualny.</string>
+    <string name="about_update_available">Wersja %1$s jest dostępna.</string>
+    <string name="about_update_check">Sprawdź ponownie</string>
+    <string name="about_update_download">Pobierz aktualizację</string>
+    <string name="about_update_downloading">Pobieranie i weryfikowanie…</string>
+    <string name="about_update_ready">SHA-256 zweryfikowano. Dokończ aktualizację w instalatorze Androida.</string>
+    <string name="about_update_allow_install_summary">Zezwól TunePresence na instalowanie aplikacji w ustawieniach Androida, a potem wróć tutaj.</string>
+    <string name="about_update_allow_install">Zezwól na instalację</string>
+    <string name="about_update_install">Zainstaluj aktualizację</string>
+    <string name="about_update_release_notes">Informacje o wydaniu</string>
+    <string name="about_update_checksum_error">Weryfikacja SHA-256 nie powiodła się. Niczego nie zainstalowano.</string>
+    <string name="about_update_incompatible">To wydanie nie jest zgodne z tą instalacją TunePresence.</string>
+    <string name="about_update_signature_error">Ta aktualizacja ma inny podpis i nie może zaktualizować tej instalacji.</string>
+    <string name="about_update_installer_error">Android nie mógł otworzyć instalatora. Otwórz pobrane wydanie ręcznie.</string>
+    <string name="about_update_installed_apk_error">Nie można odczytać zainstalowanej aplikacji, aby zweryfikować tę aktualizację.</string>
+    <string name="about_update_error">Nie udało się sprawdzić ani pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie.</string>
 </resources>

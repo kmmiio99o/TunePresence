@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">Acceso y segundo plano</string>
     <string name="settings_group_privacy">Privacidad</string>
     <string name="settings_cancel">Cancelar</string>
+    <string name="about_update_title">Actualizaciones de la app</string>
+    <string name="about_update_description">Busca la versión firmada más reciente de TunePresence.</string>
+    <string name="about_update_checking">Buscando actualizaciones…</string>
+    <string name="about_update_current">TunePresence está actualizado.</string>
+    <string name="about_update_available">La versión %1$s está disponible.</string>
+    <string name="about_update_check">Volver a buscar</string>
+    <string name="about_update_download">Descargar actualización</string>
+    <string name="about_update_downloading">Descargando y verificando…</string>
+    <string name="about_update_ready">SHA-256 verificado. Continúa en el instalador de Android para actualizar.</string>
+    <string name="about_update_allow_install_summary">Permite que TunePresence instale apps en los ajustes de Android y vuelve aquí.</string>
+    <string name="about_update_allow_install">Permitir instalación</string>
+    <string name="about_update_install">Instalar actualización</string>
+    <string name="about_update_release_notes">Notas de la versión</string>
+    <string name="about_update_checksum_error">La descarga no superó la verificación SHA-256. No se instaló nada.</string>
+    <string name="about_update_incompatible">Esta versión no es compatible con esta instalación de TunePresence.</string>
+    <string name="about_update_signature_error">Esta actualización tiene otra firma y no puede actualizar esta instalación.</string>
+    <string name="about_update_installer_error">Android no pudo abrir el instalador. Intenta abrir manualmente la versión descargada.</string>
+    <string name="about_update_installed_apk_error">No se pudo leer el paquete instalado para verificar esta actualización.</string>
+    <string name="about_update_error">No se pudo buscar ni descargar la actualización. Comprueba tu conexión e inténtalo de nuevo.</string>
 </resources>

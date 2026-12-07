@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">การเข้าถึงและการทำงานเบื้องหลัง</string>
     <string name="settings_group_privacy">ความเป็นส่วนตัว</string>
     <string name="settings_cancel">ยกเลิก</string>
+    <string name="about_update_title">อัปเดตแอป</string>
+    <string name="about_update_description">ตรวจสอบ TunePresence รุ่นล่าสุดที่มีลายเซ็น</string>
+    <string name="about_update_checking">กำลังตรวจสอบการอัปเดต…</string>
+    <string name="about_update_current">TunePresence เป็นเวอร์ชันล่าสุดแล้ว</string>
+    <string name="about_update_available">มีเวอร์ชัน %1$s ให้ใช้งาน</string>
+    <string name="about_update_check">ตรวจสอบอีกครั้ง</string>
+    <string name="about_update_download">ดาวน์โหลดการอัปเดต</string>
+    <string name="about_update_downloading">กำลังดาวน์โหลดและตรวจสอบ…</string>
+    <string name="about_update_ready">ตรวจสอบ SHA-256 แล้ว ดำเนินการอัปเดตต่อในตัวติดตั้งของ Android</string>
+    <string name="about_update_allow_install_summary">อนุญาตให้ TunePresence ติดตั้งแอปในการตั้งค่า Android แล้วกลับมาที่นี่</string>
+    <string name="about_update_allow_install">อนุญาตการติดตั้ง</string>
+    <string name="about_update_install">ติดตั้งการอัปเดต</string>
+    <string name="about_update_release_notes">บันทึกประจำรุ่น</string>
+    <string name="about_update_checksum_error">การตรวจสอบ SHA-256 ไม่ผ่าน ไม่มีการติดตั้งไฟล์ใด</string>
+    <string name="about_update_incompatible">รุ่นนี้ใช้ร่วมกับ TunePresence ที่ติดตั้งอยู่ไม่ได้</string>
+    <string name="about_update_signature_error">การอัปเดตนี้ใช้ลายเซ็นคนละชุด จึงอัปเดตแอปที่ติดตั้งอยู่ไม่ได้</string>
+    <string name="about_update_installer_error">Android เปิดตัวติดตั้งไม่ได้ ลองเปิดไฟล์รุ่นที่ดาวน์โหลดด้วยตนเอง</string>
+    <string name="about_update_installed_apk_error">อ่านแพ็กเกจแอปที่ติดตั้งเพื่อตรวจสอบการอัปเดตนี้ไม่ได้</string>
+    <string name="about_update_error">ตรวจสอบหรือดาวน์โหลดการอัปเดตไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
 </resources>

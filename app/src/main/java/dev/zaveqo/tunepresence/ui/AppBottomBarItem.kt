@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +34,7 @@ internal fun AppBottomBarItem(
     selected: Boolean,
     label: String,
     icon: ImageVector,
+    showBadge: Boolean = false,
     reducedMotion: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -55,7 +58,9 @@ internal fun AppBottomBarItem(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(imageVector = icon, contentDescription = null)
+            BadgedBox(badge = { if (showBadge) Badge() }) {
+                Icon(imageVector = icon, contentDescription = null)
+            }
             AnimatedVisibility(
                 visible = selected,
                 enter = expandHorizontally(

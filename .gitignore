@@ -10,7 +10,8 @@
 **/captures/
 **/.externalNativeBuild/
 **/.cxx/
-
+.cursor/
+.omd/
 # Local signing and CI credentials
 *.jks
 *.keystore

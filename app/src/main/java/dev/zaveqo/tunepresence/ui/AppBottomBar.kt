@@ -25,6 +25,8 @@ import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +39,7 @@ import dev.zaveqo.tunepresence.R
 internal fun AppBottomBar(
     visible: Boolean,
     selectedTab: Int,
+    updateAvailable: Boolean,
     reducedMotion: Boolean,
     modifier: Modifier = Modifier,
     onSelectTab: (Int) -> Unit
@@ -87,6 +90,7 @@ internal fun AppBottomBar(
                     selected = selectedTab == 1,
                     label = stringResource(R.string.nav_settings),
                     icon = if (selectedTab == 1) Icons.Rounded.Settings else Icons.Outlined.Settings,
+                    showBadge = updateAvailable,
                     reducedMotion = reducedMotion,
                     onClick = { onSelectTab(1) },
                     modifier = Modifier.weight(tabWeight(selectedTab == 1, reducedMotion))

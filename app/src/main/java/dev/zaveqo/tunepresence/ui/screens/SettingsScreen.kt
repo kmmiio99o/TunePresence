@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -86,6 +87,8 @@ fun SettingsScreen(
     onPausedActivityChange: (Boolean) -> Unit,
     onPresenceEnabledChange: (Boolean) -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenUpdates: () -> Unit,
+    updateVersionName: String?,
     onManageNotificationAccess: () -> Unit,
     onOpenHuaweiSettings: () -> Unit,
     onOpenBatterySettings: () -> Unit,
@@ -242,7 +245,7 @@ fun SettingsScreen(
                             profile = discordProfile,
                             loading = discordProfileLoading,
                             loadFailed = discordProfileLoadFailed,
-                            onReconnect = onAuthorizeDiscord
+                            onReauthorize = onAuthorizeDiscord
                         )
                     } else {
                         SettingsTile(
@@ -367,6 +370,15 @@ fun SettingsScreen(
             }
             item {
                 SettingsGroup {
+                    SettingsTile(
+                        icon = Icons.Rounded.Update,
+                        title = stringResource(R.string.about_update_title),
+                        subtitle = updateVersionName?.let {
+                            stringResource(R.string.about_update_available, it)
+                        } ?: stringResource(R.string.about_update_description),
+                        onClick = onOpenUpdates
+                    )
+                    SettingsDivider()
                     SettingsTile(
                         icon = Icons.Rounded.Info,
                         title = stringResource(R.string.settings_about_title),

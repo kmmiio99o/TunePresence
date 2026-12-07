@@ -147,4 +147,23 @@
     <string name="settings_group_permissions">Zugriff &amp; Hintergrund</string>
     <string name="settings_group_privacy">Datenschutz</string>
     <string name="settings_cancel">Abbrechen</string>
+    <string name="about_update_title">App-Updates</string>
+    <string name="about_update_description">Suche nach der neuesten signierten TunePresence-Version.</string>
+    <string name="about_update_checking">Suche nach Updates …</string>
+    <string name="about_update_current">TunePresence ist auf dem neuesten Stand.</string>
+    <string name="about_update_available">Version %1$s ist verfügbar.</string>
+    <string name="about_update_check">Erneut suchen</string>
+    <string name="about_update_download">Update herunterladen</string>
+    <string name="about_update_downloading">Update wird heruntergeladen und geprüft …</string>
+    <string name="about_update_ready">SHA-256 wurde geprüft. Öffne den Android-Installer, um das Update zu installieren.</string>
+    <string name="about_update_allow_install_summary">Erlaube TunePresence in den Android-Einstellungen, Apps zu installieren, und kehre dann zurück.</string>
+    <string name="about_update_allow_install">Installation erlauben</string>
+    <string name="about_update_install">Update installieren</string>
+    <string name="about_update_release_notes">Versionshinweise</string>
+    <string name="about_update_checksum_error">Die SHA-256-Prüfung ist fehlgeschlagen. Es wurde nichts installiert.</string>
+    <string name="about_update_incompatible">Diese Version ist mit dieser TunePresence-Installation nicht kompatibel.</string>
+    <string name="about_update_signature_error">Dieses Update wurde mit einem anderen Schlüssel signiert und kann diese Installation nicht aktualisieren.</string>
+    <string name="about_update_installer_error">Der Android-Paketinstaller konnte nicht geöffnet werden. Öffne die heruntergeladene Version manuell.</string>
+    <string name="about_update_installed_apk_error">Das installierte App-Paket konnte nicht zur Prüfung dieses Updates gelesen werden.</string>
+    <string name="about_update_error">Das Update konnte nicht geprüft oder heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
 </resources>

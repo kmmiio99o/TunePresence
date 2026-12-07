@@ -147,4 +147,23 @@
     <string name="tile_presence">Rich Presence</string>
     <string name="tile_presence_on">Rich Presence on</string>
     <string name="tile_presence_off">Rich Presence off</string>
+    <string name="about_update_title">App updates</string>
+    <string name="about_update_description">Check for the latest signed TunePresence release.</string>
+    <string name="about_update_checking">Checking for updates…</string>
+    <string name="about_update_current">TunePresence is up to date.</string>
+    <string name="about_update_available">Version %1$s is available.</string>
+    <string name="about_update_check">Check again</string>
+    <string name="about_update_download">Download update</string>
+    <string name="about_update_downloading">Downloading and verifying…</string>
+    <string name="about_update_ready">SHA-256 verified. Continue to the Android installer to update.</string>
+    <string name="about_update_allow_install_summary">Allow installs from TunePresence in Android settings, then return to install.</string>
+    <string name="about_update_allow_install">Allow installs</string>
+    <string name="about_update_install">Install update</string>
+    <string name="about_update_release_notes">Release notes</string>
+    <string name="about_update_checksum_error">The download failed SHA-256 verification. Nothing was installed.</string>
+    <string name="about_update_incompatible">This release is not compatible with this TunePresence installation.</string>
+    <string name="about_update_signature_error">This update is signed with a different key and cannot update this installation.</string>
+    <string name="about_update_installer_error">Android could not open the package installer. Try opening the downloaded release manually.</string>
+    <string name="about_update_installed_apk_error">Could not read the installed app package to verify this update.</string>
+    <string name="about_update_error">Couldn\'t check or download an update. Check your connection and try again.</string>
 </resources>

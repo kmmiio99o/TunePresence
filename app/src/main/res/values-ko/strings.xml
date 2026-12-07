@@ -147,4 +147,23 @@
     <string name="tile_presence">Rich Presence</string>
     <string name="tile_presence_on">Rich Presence 켜짐</string>
     <string name="tile_presence_off">Rich Presence 꺼짐</string>
+    <string name="about_update_title">앱 업데이트</string>
+    <string name="about_update_description">최신 서명된 TunePresence 버전을 확인해요.</string>
+    <string name="about_update_checking">업데이트를 확인하는 중…</string>
+    <string name="about_update_current">TunePresence가 최신 버전이에요.</string>
+    <string name="about_update_available">버전 %1$s을(를) 사용할 수 있어요.</string>
+    <string name="about_update_check">다시 확인</string>
+    <string name="about_update_download">업데이트 다운로드</string>
+    <string name="about_update_downloading">다운로드하고 검증하는 중…</string>
+    <string name="about_update_ready">SHA-256 검증을 마쳤어요. Android 설치 화면에서 업데이트를 진행하세요.</string>
+    <string name="about_update_allow_install_summary">Android 설정에서 TunePresence의 앱 설치를 허용한 다음 돌아오세요.</string>
+    <string name="about_update_allow_install">설치 허용</string>
+    <string name="about_update_install">업데이트 설치</string>
+    <string name="about_update_release_notes">릴리스 노트</string>
+    <string name="about_update_checksum_error">SHA-256 검증에 실패했어요. 아무것도 설치되지 않았어요.</string>
+    <string name="about_update_incompatible">이 릴리스는 현재 TunePresence 설치와 호환되지 않아요.</string>
+    <string name="about_update_signature_error">다른 키로 서명된 업데이트라 현재 설치를 업데이트할 수 없어요.</string>
+    <string name="about_update_installer_error">Android 설치 프로그램을 열 수 없어요. 다운로드한 릴리스를 직접 열어 보세요.</string>
+    <string name="about_update_installed_apk_error">업데이트를 확인하기 위해 설치된 앱 패키지를 읽을 수 없어요.</string>
+    <string name="about_update_error">업데이트를 확인하거나 다운로드하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
 </resources>

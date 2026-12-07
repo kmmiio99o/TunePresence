@@ -74,11 +74,13 @@ import dev.zaveqo.tunepresence.data.MediaPresenceStore
 import dev.zaveqo.tunepresence.integration.discord.DiscordPresencePublisher
 import dev.zaveqo.tunepresence.service.NotificationAccess
 import dev.zaveqo.tunepresence.service.GlobalPresenceTileService
+import dev.zaveqo.tunepresence.ui.rememberUpdateAvailability
 import dev.zaveqo.tunepresence.ui.screens.HomeScreen
 import dev.zaveqo.tunepresence.ui.screens.AboutScreen
 import dev.zaveqo.tunepresence.ui.screens.ExcludedAppsScreen
 import dev.zaveqo.tunepresence.ui.screens.OnboardingScreen
 import dev.zaveqo.tunepresence.ui.screens.SettingsScreen
+import dev.zaveqo.tunepresence.ui.screens.UpdatesScreen
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -98,6 +100,8 @@ fun TunePresenceApp() {
     }
     var selectedTab by remember { mutableIntStateOf(0) }
     var showingAbout by remember { mutableStateOf(false) }
+    var showingUpdates by remember { mutableStateOf(false) }
+    val updateAvailability = rememberUpdateAvailability()
     val aboutBackProgress = remember { Animatable(0f) }
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
     val reducedMotion = remember(context) { isSystemReducedMotionEnabled(context) }
@@ -144,7 +148,9 @@ fun TunePresenceApp() {
     LaunchedEffect(settings.presenceEnabled) {
         GlobalPresenceTileService.requestRefresh(context)
     }
-    PredictiveBackHandler(enabled = selectedTab == 1 && showingAbout) { progress ->
+    PredictiveBackHandler(
+        enabled = selectedTab == 1 && (showingAbout || showingUpdates)
+    ) { progress ->
         try {
             progress.collect { backEvent ->
                 aboutBackProgress.snapTo(backEvent.progress)
@@ -155,6 +161,7 @@ fun TunePresenceApp() {
                 aboutBackProgress.animateTo(1f, tween(180, easing = FastOutLinearInEasing))
             }
             showingAbout = false
+            showingUpdates = false
         } catch (cancelled: CancellationException) {
             withContext(NonCancellable) {
                 if (reducedMotion) {
@@ -176,11 +183,20 @@ fun TunePresenceApp() {
     fun openAbout() {
         coroutineScope.launch {
             aboutBackProgress.snapTo(0f)
+            showingUpdates = false
             showingAbout = true
         }
     }
 
-    fun closeAbout() {
+    fun openUpdates() {
+        coroutineScope.launch {
+            aboutBackProgress.snapTo(0f)
+            showingAbout = false
+            showingUpdates = true
+        }
+    }
+
+    fun closeSettingsSubpage() {
         coroutineScope.launch {
             if (reducedMotion) {
                 aboutBackProgress.snapTo(1f)
@@ -188,6 +204,7 @@ fun TunePresenceApp() {
                 aboutBackProgress.animateTo(1f, tween(180, easing = FastOutLinearInEasing))
             }
             showingAbout = false
+            showingUpdates = false
         }
     }
 
@@ -299,6 +316,8 @@ fun TunePresenceApp() {
                                 onPausedActivityChange = AppSettingsStore::setShowPausedActivity,
                                 onPresenceEnabledChange = DiscordPresencePublisher::setPresenceEnabled,
                                 onOpenAbout = ::openAbout,
+                                onOpenUpdates = ::openUpdates,
+                                updateVersionName = updateAvailability.versionName,
                                 onManageNotificationAccess = {
                                     context.startActivity(
                                         Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
@@ -310,7 +329,19 @@ fun TunePresenceApp() {
                             )
                             if (showingAbout) {
                                 AboutScreen(
-                                    onBack = ::closeAbout,
+                                    onBack = ::closeSettingsSubpage,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer {
+                                            translationX =
+                                                size.width * aboutBackProgress.value
+                                        }
+                                )
+                            }
+                            if (showingUpdates) {
+                                UpdatesScreen(
+                                    onBack = ::closeSettingsSubpage,
+                                    onUpdateAvailabilityChanged = updateAvailability.onChecked,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {
@@ -328,13 +359,15 @@ fun TunePresenceApp() {
                     )
                 }
                 AppBottomBar(
-                    visible = !showingAbout,
+                    visible = !showingAbout && !showingUpdates,
                     selectedTab = selectedTab,
+                    updateAvailable = updateAvailability.versionName != null,
                     reducedMotion = reducedMotion,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onSelectTab = { tab ->
                         selectedTab = tab
                         showingAbout = false
+                        showingUpdates = false
                     }
                 )
             }

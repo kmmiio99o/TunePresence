@@ -2,15 +2,15 @@ name: Android release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: Build and publish unsigned APK
+    name: Build, sign, and publish update
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -53,13 +53,79 @@ jobs:
           unzip -tq app/libs/discord_partner_sdk.aar >/dev/null
 
       - name: Build release APK
-        run: ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
+        run: |
+          release_version_code=$((100000000 + GITHUB_RUN_NUMBER))
+          ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease \
+            -PreleaseVersionCode="$release_version_code" \
+            -PreleaseVersionName="0.1.0+${GITHUB_RUN_NUMBER}"
+
+      - name: Sign release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ||
+                -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "::error::Configure the four Android signing secrets documented in README.md."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/tunepresence-release.jks"
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="app/build/outputs/apk/release/app-release.apk"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$SIGNED_APK" \
+            "$UNSIGNED_APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$SIGNED_APK"
+
+      - name: Create SHA-256 update manifest
+        run: |
+          export RELEASE_VERSION_CODE=$((100000000 + GITHUB_RUN_NUMBER))
+          export RELEASE_VERSION_NAME="0.1.0+${GITHUB_RUN_NUMBER}"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          apk = Path("app/build/outputs/apk/release/app-release.apk")
+          digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+          checksum = Path("app-release.apk.sha256.txt")
+          checksum.write_text(f"{digest}  app-release.apk\n", encoding="ascii")
+
+          manifest = {
+              "versionCode": int(os.environ["RELEASE_VERSION_CODE"]),
+              "versionName": os.environ["RELEASE_VERSION_NAME"],
+              "apkSha256": digest,
+          }
+          Path("update.json").write_text(
+              json.dumps(manifest, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            app/build/outputs/apk/release/app-release-unsigned.apk \
-            --title "$GITHUB_REF_NAME" \
-            --generate-notes
+          RELEASE_TAG="main-${GITHUB_RUN_NUMBER}"
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Release $RELEASE_TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "$APK_PATH" \
+            app-release.apk.sha256.txt \
+            update.json \
+            --title "TunePresence 0.1.0+${GITHUB_RUN_NUMBER}" \
+            --generate-notes \
+            --target "$GITHUB_SHA"
