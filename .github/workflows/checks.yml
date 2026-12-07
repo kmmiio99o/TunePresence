@@ -1,0 +1,57 @@
+name: Android checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Unit tests, lint, and debug build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Download Discord Social SDK AAR
+        env:
+          SDK_DOWNLOAD_URL: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_URL }}
+          SDK_DOWNLOAD_TOKEN: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SDK_DOWNLOAD_URL" || -z "$SDK_DOWNLOAD_TOKEN" ]]; then
+            echo "::error::Configure DISCORD_SOCIAL_SDK_DOWNLOAD_URL and DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN repository secrets. See docs/discord-social-sdk.md."
+            exit 1
+          fi
+          if [[ "$SDK_DOWNLOAD_URL" != https://* ]]; then
+            echo "::error::The Discord SDK download URL must use HTTPS."
+            exit 1
+          fi
+          mkdir -p app/libs
+          curl --fail --silent --show-error --location --retry 3 \
+            --header "Authorization: Bearer ${SDK_DOWNLOAD_TOKEN}" \
+            "$SDK_DOWNLOAD_URL" \
+            --output app/libs/discord_partner_sdk.aar
+          unzip -tq app/libs/discord_partner_sdk.aar >/dev/null
+
+      - name: Run Android checks
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug

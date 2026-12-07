@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a reproducible problem with TunePresence.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include Discord usernames, account IDs, access tokens, or other private account information. Redact personal data from logs.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open TunePresence
+        2. Start or pause playback
+        3. Observe the result
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: TunePresence version
+      placeholder: "For example: 1.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "For example: Pixel 8, Android 16"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots (optional)
+      description: Remove tokens, personal information, and account details before sharing.
+    validations:
+      required: false
