@@ -24,10 +24,12 @@ class ExtractDiscordSdkAarTest(unittest.TestCase):
             for entry in PREFAB_FILES:
                 archive.writestr(entry, "{}")
 
-    def make_bundle(self, path: Path, aar_paths: list[Path]) -> None:
+    def make_bundle(
+        self, path: Path, aar_paths: list[tuple[Path, str]]
+    ) -> None:
         with zipfile.ZipFile(path, "w") as archive:
-            for index, aar in enumerate(aar_paths):
-                archive.write(aar, f"SDK/variant-{index}/discord_partner_sdk.aar")
+            for aar, variant in aar_paths:
+                archive.write(aar, f"SDK/lib/{variant}/discord_partner_sdk.aar")
 
     def test_extracts_prefab_aar_from_sdk_bundle(self) -> None:
         aar = self.root / "source.aar"
@@ -66,12 +68,29 @@ class ExtractDiscordSdkAarTest(unittest.TestCase):
         aar = self.root / "source.aar"
         self.make_aar(aar)
         bundle = self.root / "sdk.zip"
-        self.make_bundle(bundle, [aar, aar])
+        self.make_bundle(bundle, [(aar, "release"), (aar, "backup")])
         destination = self.root / "output.aar"
 
         extract_sdk_aar(bundle, destination)
 
         self.assertEqual(aar.read_bytes(), destination.read_bytes())
+
+    def test_prefers_release_aar_over_debug_aar(self) -> None:
+        debug = self.root / "debug.aar"
+        release = self.root / "release.aar"
+        self.make_aar(debug)
+        with zipfile.ZipFile(release, "w") as archive:
+            archive.writestr("AndroidManifest.xml", "<manifest/>")
+            for entry in PREFAB_FILES:
+                archive.writestr(entry, "{}")
+            archive.writestr("variant.txt", "release build")
+        bundle = self.root / "sdk.zip"
+        self.make_bundle(bundle, [(debug, "debug"), (release, "release")])
+        destination = self.root / "output.aar"
+
+        extract_sdk_aar(bundle, destination)
+
+        self.assertEqual(release.read_bytes(), destination.read_bytes())
 
     def test_reports_distinct_valid_sdk_aars(self) -> None:
         first = self.root / "first.aar"
@@ -83,7 +102,7 @@ class ExtractDiscordSdkAarTest(unittest.TestCase):
                 archive.writestr(entry, "{}")
             archive.writestr("variant.txt", "different SDK build")
         bundle = self.root / "sdk.zip"
-        self.make_bundle(bundle, [first, second])
+        self.make_bundle(bundle, [(first, "variant-a"), (second, "variant-b")])
 
         with self.assertRaisesRegex(ValueError, "multiple different"):
             extract_sdk_aar(bundle, self.root / "output.aar")

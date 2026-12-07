@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+from pathlib import PurePosixPath
 import shutil
 import tempfile
 import zipfile
@@ -39,10 +40,7 @@ def extract_sdk_aar(download: Path, destination: Path) -> None:
         dir=destination.parent, prefix=f".{destination.name}.", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
-    with tempfile.NamedTemporaryFile(
-        dir=destination.parent, prefix=f".{destination.name}.candidate.", delete=False
-    ) as candidate_file:
-        candidate_path = Path(candidate_file.name)
+    candidate_files: list[Path] = []
 
     try:
         if is_sdk_aar(download):
@@ -60,33 +58,56 @@ def extract_sdk_aar(download: Path, destination: Path) -> None:
                         raise ValueError(
                             f"Could not find {SDK_AAR_NAME} in the SDK bundle."
                         )
-                    selected_digest = None
-                    selected_path = None
+                    valid_candidates = []
                     for entry in candidates:
+                        with tempfile.NamedTemporaryFile(
+                            dir=destination.parent,
+                            prefix=f".{destination.name}.candidate.",
+                            delete=False,
+                        ) as candidate_file:
+                            candidate_path = Path(candidate_file.name)
+                        candidate_files.append(candidate_path)
                         with bundle.open(entry) as source, candidate_path.open(
                             "wb"
                         ) as output:
                             shutil.copyfileobj(source, output)
-                        if not is_sdk_aar(candidate_path):
-                            continue
-
-                        candidate_digest = sha256(candidate_path)
-                        if selected_digest is None:
-                            shutil.copyfile(candidate_path, temporary_path)
-                            selected_digest = candidate_digest
-                            selected_path = entry.filename
-                        elif candidate_digest != selected_digest:
-                            raise ValueError(
-                                "The SDK bundle contains multiple different "
-                                f"Prefab-enabled {SDK_AAR_NAME} files: "
-                                f"{selected_path} and {entry.filename}."
+                        if is_sdk_aar(candidate_path):
+                            valid_candidates.append(
+                                (
+                                    entry.filename,
+                                    sha256(candidate_path),
+                                    candidate_path,
+                                    "release" in {
+                                        part.casefold()
+                                        for part in PurePosixPath(entry.filename).parts
+                                    },
+                                )
                             )
-                    if selected_digest is None:
+
+                    if not valid_candidates:
                         raise ValueError(
                             f"None of the {len(candidates)} {SDK_AAR_NAME} files "
                             "in the SDK bundle contains the required Discord "
                             "Prefab package."
                         )
+                    release_candidates = [
+                        candidate for candidate in valid_candidates if candidate[3]
+                    ]
+                    preferred_candidates = release_candidates or valid_candidates
+                    distinct_digests = {
+                        candidate[1] for candidate in preferred_candidates
+                    }
+                    if len(distinct_digests) > 1:
+                        candidate_paths = ", ".join(
+                            candidate[0] for candidate in preferred_candidates
+                        )
+                        variant = "release " if release_candidates else ""
+                        raise ValueError(
+                            f"The SDK bundle contains multiple different "
+                            f"Prefab-enabled {variant}{SDK_AAR_NAME} files: "
+                            f"{candidate_paths}."
+                        )
+                    shutil.copyfile(preferred_candidates[0][2], temporary_path)
             except zipfile.BadZipFile as error:
                 raise ValueError(
                     "The Discord SDK download is neither a valid AAR nor a valid ZIP bundle."
@@ -100,7 +121,8 @@ def extract_sdk_aar(download: Path, destination: Path) -> None:
         os.replace(temporary_path, destination)
     finally:
         temporary_path.unlink(missing_ok=True)
-        candidate_path.unlink(missing_ok=True)
+        for candidate_path in candidate_files:
+            candidate_path.unlink(missing_ok=True)
 
 
 def main() -> None:
