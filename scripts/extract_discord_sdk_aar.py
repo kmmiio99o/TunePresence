@@ -2,6 +2,7 @@
 """Extract and validate the Android AAR from Discord's SDK download."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -24,12 +25,24 @@ def is_sdk_aar(path: Path) -> bool:
         return False
 
 
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def extract_sdk_aar(download: Path, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         dir=destination.parent, prefix=f".{destination.name}.", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
+    with tempfile.NamedTemporaryFile(
+        dir=destination.parent, prefix=f".{destination.name}.candidate.", delete=False
+    ) as candidate_file:
+        candidate_path = Path(candidate_file.name)
 
     try:
         if is_sdk_aar(download):
@@ -43,15 +56,37 @@ def extract_sdk_aar(download: Path, destination: Path) -> None:
                         if Path(entry.filename).name == SDK_AAR_NAME
                         and not entry.is_dir()
                     ]
-                    if len(candidates) != 1:
+                    if not candidates:
                         raise ValueError(
-                            f"Expected exactly one {SDK_AAR_NAME} in the SDK bundle; "
-                            f"found {len(candidates)}."
+                            f"Could not find {SDK_AAR_NAME} in the SDK bundle."
                         )
-                    with bundle.open(candidates[0]) as source, temporary_path.open(
-                        "wb"
-                    ) as output:
-                        shutil.copyfileobj(source, output)
+                    selected_digest = None
+                    selected_path = None
+                    for entry in candidates:
+                        with bundle.open(entry) as source, candidate_path.open(
+                            "wb"
+                        ) as output:
+                            shutil.copyfileobj(source, output)
+                        if not is_sdk_aar(candidate_path):
+                            continue
+
+                        candidate_digest = sha256(candidate_path)
+                        if selected_digest is None:
+                            shutil.copyfile(candidate_path, temporary_path)
+                            selected_digest = candidate_digest
+                            selected_path = entry.filename
+                        elif candidate_digest != selected_digest:
+                            raise ValueError(
+                                "The SDK bundle contains multiple different "
+                                f"Prefab-enabled {SDK_AAR_NAME} files: "
+                                f"{selected_path} and {entry.filename}."
+                            )
+                    if selected_digest is None:
+                        raise ValueError(
+                            f"None of the {len(candidates)} {SDK_AAR_NAME} files "
+                            "in the SDK bundle contains the required Discord "
+                            "Prefab package."
+                        )
             except zipfile.BadZipFile as error:
                 raise ValueError(
                     "The Discord SDK download is neither a valid AAR nor a valid ZIP bundle."
@@ -65,6 +100,7 @@ def extract_sdk_aar(download: Path, destination: Path) -> None:
         os.replace(temporary_path, destination)
     finally:
         temporary_path.unlink(missing_ok=True)
+        candidate_path.unlink(missing_ok=True)
 
 
 def main() -> None:

@@ -24,6 +24,11 @@ class ExtractDiscordSdkAarTest(unittest.TestCase):
             for entry in PREFAB_FILES:
                 archive.writestr(entry, "{}")
 
+    def make_bundle(self, path: Path, aar_paths: list[Path]) -> None:
+        with zipfile.ZipFile(path, "w") as archive:
+            for index, aar in enumerate(aar_paths):
+                archive.write(aar, f"SDK/variant-{index}/discord_partner_sdk.aar")
+
     def test_extracts_prefab_aar_from_sdk_bundle(self) -> None:
         aar = self.root / "source.aar"
         self.make_aar(aar)
@@ -52,10 +57,36 @@ class ExtractDiscordSdkAarTest(unittest.TestCase):
             archive.writestr("readme.txt", "No Android SDK")
         destination = self.root / "output.aar"
 
-        with self.assertRaisesRegex(ValueError, "Expected exactly one"):
+        with self.assertRaisesRegex(ValueError, "Could not find"):
             extract_sdk_aar(bundle, destination)
 
         self.assertFalse(destination.exists())
+
+    def test_accepts_identical_duplicate_sdk_aars(self) -> None:
+        aar = self.root / "source.aar"
+        self.make_aar(aar)
+        bundle = self.root / "sdk.zip"
+        self.make_bundle(bundle, [aar, aar])
+        destination = self.root / "output.aar"
+
+        extract_sdk_aar(bundle, destination)
+
+        self.assertEqual(aar.read_bytes(), destination.read_bytes())
+
+    def test_reports_distinct_valid_sdk_aars(self) -> None:
+        first = self.root / "first.aar"
+        second = self.root / "second.aar"
+        self.make_aar(first)
+        with zipfile.ZipFile(second, "w") as archive:
+            archive.writestr("AndroidManifest.xml", "<manifest/>")
+            for entry in PREFAB_FILES:
+                archive.writestr(entry, "{}")
+            archive.writestr("variant.txt", "different SDK build")
+        bundle = self.root / "sdk.zip"
+        self.make_bundle(bundle, [first, second])
+
+        with self.assertRaisesRegex(ValueError, "multiple different"):
+            extract_sdk_aar(bundle, self.root / "output.aar")
 
     def test_rejects_aar_without_discord_prefab_package(self) -> None:
         aar = self.root / "source.aar"
