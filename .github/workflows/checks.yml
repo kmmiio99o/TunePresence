@@ -38,6 +38,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Test Discord SDK archive extraction
+        run: python3 -m unittest discover -s scripts/tests -v
+
       - name: Download Discord Social SDK AAR
         env:
           SDK_DOWNLOAD_URL: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_URL }}
@@ -52,12 +55,13 @@ jobs:
             echo "::error::The Discord SDK download URL must use HTTPS."
             exit 1
           fi
-          mkdir -p app/libs
+          SDK_ARCHIVE="$RUNNER_TEMP/discord-social-sdk-download"
           curl --fail --silent --show-error --location --retry 3 \
             --header "Authorization: Bearer ${SDK_DOWNLOAD_TOKEN}" \
             "$SDK_DOWNLOAD_URL" \
-            --output app/libs/discord_partner_sdk.aar
-          unzip -tq app/libs/discord_partner_sdk.aar >/dev/null
+            --output "$SDK_ARCHIVE"
+          python3 scripts/extract_discord_sdk_aar.py \
+            "$SDK_ARCHIVE" app/libs/discord_partner_sdk.aar
 
       - name: Run Android checks
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug

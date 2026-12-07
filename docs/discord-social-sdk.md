@@ -26,9 +26,11 @@ and a bearer token that can access it:
 - `DISCORD_SOCIAL_SDK_DOWNLOAD_URL`
 - `DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN`
 
-The workflows download the AAR into the expected local path for the duration of
-the job. Do not add the AAR to Git or publish it as a standalone repository
-artifact. Forked pull requests cannot access repository secrets, so their
+The workflows download the SDK artifact and extract the Prefab-enabled AAR into
+the expected local path for the duration of the job. The download may be the
+AAR itself or a ZIP bundle containing `discord_partner_sdk.aar`. Do not add the
+AAR to Git or publish it as a standalone repository artifact. Forked pull
+requests cannot access repository secrets, so their
 Android build checks stop at the SDK download step. Android checks run on pull
 requests and pushes to `main`. The release workflow also runs on pushes to
 `main` and publishes a separate GitHub Release with a signed APK,
