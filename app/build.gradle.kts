@@ -5,9 +5,9 @@ plugins {
 
 val appVersionCode = providers.gradleProperty("releaseVersionCode")
     .map { it.toInt() }
-    .orElse(10000000)
+    .orElse(11000000)
 val appVersionName = providers.gradleProperty("releaseVersionName")
-    .orElse("0.1.0")
+    .orElse("0.1.1")
 
 android {
     namespace = "dev.zaveqo.tunepresence"
@@ -43,7 +43,10 @@ android {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Optimize the app as a whole. Using packageScope allows R8 to
+                // repackage only some classes, which can separate a package-private
+                // superclass from its subclass and crash startup with
+                // IllegalAccessError (for example, kotlin.collections facade classes).
             }
         }
     }

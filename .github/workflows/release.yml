@@ -68,10 +68,10 @@ jobs:
 
       - name: Build release APK
         run: |
-          release_version_code=$((100000000 + GITHUB_RUN_NUMBER))
+          release_version_code=$((110000000 + GITHUB_RUN_NUMBER))
           ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease \
             -PreleaseVersionCode="$release_version_code" \
-            -PreleaseVersionName="0.1.0+${GITHUB_RUN_NUMBER}"
+            -PreleaseVersionName="0.1.1+${GITHUB_RUN_NUMBER}"
 
       - name: Sign release APK
         env:
@@ -103,8 +103,8 @@ jobs:
 
       - name: Create SHA-256 update manifest
         run: |
-          export RELEASE_VERSION_CODE=$((100000000 + GITHUB_RUN_NUMBER))
-          export RELEASE_VERSION_NAME="0.1.0+${GITHUB_RUN_NUMBER}"
+          export RELEASE_VERSION_CODE=$((110000000 + GITHUB_RUN_NUMBER))
+          export RELEASE_VERSION_NAME="0.1.1+${GITHUB_RUN_NUMBER}"
           python3 - <<'PY'
           import hashlib
           import json
@@ -140,6 +140,6 @@ jobs:
           gh release create "$RELEASE_TAG" "$APK_PATH" \
             app-release.apk.sha256.txt \
             update.json \
-            --title "TunePresence 0.1.0+${GITHUB_RUN_NUMBER}" \
+            --title "TunePresence 0.1.1+${GITHUB_RUN_NUMBER}" \
             --generate-notes \
             --target "$GITHUB_SHA"

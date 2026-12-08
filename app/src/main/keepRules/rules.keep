@@ -12,3 +12,6 @@
 #}
 
 -keep class dev.zaveqo.tunepresence.integration.discord.DiscordSdkBridge { *; }
+
+# DiscordSdkBridge selects the Discord client package by reflection.
+-keep class com.discord.socialsdk.DiscordRpcClient { *; }
