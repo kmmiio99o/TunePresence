@@ -268,6 +268,29 @@ void runClient(
     int64_t initialExpiration
 ) {
     client = std::make_unique<discordpp::Client>();
+    client->AddLogCallback([](
+        std::string message,
+        discordpp::LoggingSeverity severity
+    ) {
+        int priority = ANDROID_LOG_INFO;
+        switch (severity) {
+            case discordpp::LoggingSeverity::Verbose:
+                priority = ANDROID_LOG_VERBOSE;
+                break;
+            case discordpp::LoggingSeverity::Info:
+                priority = ANDROID_LOG_INFO;
+                break;
+            case discordpp::LoggingSeverity::Warning:
+                priority = ANDROID_LOG_WARN;
+                break;
+            case discordpp::LoggingSeverity::Error:
+                priority = ANDROID_LOG_ERROR;
+                break;
+            case discordpp::LoggingSeverity::None:
+                return;
+        }
+        __android_log_write(priority, kLogTag, message.c_str());
+    }, discordpp::LoggingSeverity::Verbose);
     applicationId = static_cast<uint64_t>(appId);
     accessToken = std::move(initialAccessToken);
     refreshToken = std::move(initialRefreshToken);
@@ -292,9 +315,9 @@ void runClient(
         __android_log_print(
             error == discordpp::Client::Error::None ? ANDROID_LOG_INFO : ANDROID_LOG_WARN,
             kLogTag,
-            "Social SDK status=%d error=%d detail=%d",
-            static_cast<int>(status),
-            static_cast<int>(error),
+            "Social SDK status=%s error=%s detail=%d",
+            discordpp::Client::StatusToString(status).c_str(),
+            discordpp::Client::ErrorToString(error).c_str(),
             errorDetail
         );
         if (status == discordpp::Client::Status::Ready) {
