@@ -16,6 +16,7 @@ object MediaPresenceStore {
     private val applicationLabels = ConcurrentHashMap<String, String>()
     val media = mutableMedia.asStateFlow()
 
+    @Synchronized
     fun update(
         context: Context,
         metadata: MediaMetadata?,
@@ -68,6 +69,18 @@ object MediaPresenceStore {
         } else {
             null
         }
+        val metadataArtworkUrl = mediaArtworkUrl(
+            metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI),
+            metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
+        )
+        val previous = mutableMedia.value
+        val retainedArtworkUrl = previous.artworkUrl.takeIf {
+            previous.hasTrack &&
+                previous.title == title &&
+                previous.artist == artist &&
+                previous.album == album &&
+                previous.sourcePackageName == packageName
+        }
 
         mutableMedia.value = CurrentMedia(
             title = title,
@@ -86,16 +99,36 @@ object MediaPresenceStore {
             endsAtEpochSeconds = endsAt,
             artwork = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART),
-            artworkUrl = mediaArtworkUrl(
-                metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI),
-                metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
-            )
+            artworkUrl = metadataArtworkUrl ?: retainedArtworkUrl
         )
     }
 
+    @Synchronized
+    fun applyResolvedArtwork(expected: CurrentMedia, artworkUrl: String): CurrentMedia? {
+        val current = mutableMedia.value
+        if (
+            !matchesTrack(current, expected) ||
+            current.artworkUrl != null
+        ) {
+            return null
+        }
+        val publicArtworkUrl = mediaArtworkUrl(artworkUrl, null) ?: return null
+        return current.copy(artworkUrl = publicArtworkUrl).also {
+            mutableMedia.value = it
+        }
+    }
+
+    @Synchronized
     fun clear() {
         mutableMedia.value = CurrentMedia()
     }
+
+    private fun matchesTrack(current: CurrentMedia, expected: CurrentMedia): Boolean =
+        current.hasTrack &&
+            current.title == expected.title &&
+            current.artist == expected.artist &&
+            current.album == expected.album &&
+            current.sourcePackageName == expected.sourcePackageName
 
     private fun applicationLabel(context: Context, packageName: String): String {
         val label = applicationLabels[packageName] ?: try {

@@ -31,6 +31,10 @@ class MediaArtworkUrlTest {
             "https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg",
             itunesArtworkUrl("https://is1-ssl.mzstatic.com/image/thumb/Music/100x100bb.jpg")
         )
+        assertEquals(
+            "https://cdn.example/cover.jpg",
+            itunesArtworkUrl("https://cdn.example/cover.jpg")
+        )
         assertNull(itunesArtworkUrl("content://media/track-art"))
     }
 }

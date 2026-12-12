@@ -4,6 +4,13 @@ import java.text.Normalizer
 import java.util.Locale
 
 internal object ItunesArtworkQuery {
+    data class ArtworkCandidate(
+        val artist: String,
+        val title: String,
+        val album: String,
+        val artworkUrl: String
+    )
+
     fun firstArtist(artist: String): String {
         val first = artist.split(
             Regex(
@@ -63,5 +70,40 @@ internal object ItunesArtworkQuery {
             }
             shorter.length >= 3 && " $longer ".contains(" $shorter ")
         }
+    }
+
+    fun bestArtworkUrl(
+        results: List<ArtworkCandidate>,
+        artist: String,
+        leadArtist: String,
+        album: String,
+        title: String
+    ): String? {
+        val wantedArtist = normalized(artist)
+        val wantedLeadArtist = normalized(leadArtist)
+        val wantedAlbum = normalized(album)
+        val wantedTitle = normalized(plainTitle(title))
+
+        return results.mapNotNull { result ->
+            val resultArtist = normalized(result.artist)
+            val artistMatches = matchesArtist(
+                resultArtist,
+                wantedArtist,
+                wantedLeadArtist
+            )
+            val titleMatches = wantedTitle.isNotBlank() &&
+                normalized(plainTitle(result.title)) == wantedTitle
+            val albumMatches = wantedAlbum.isNotBlank() &&
+                normalized(result.album) == wantedAlbum
+
+            if (!artistMatches && !(titleMatches && albumMatches)) {
+                return@mapNotNull null
+            }
+
+            val score = (if (titleMatches) 4 else 0) +
+                (if (albumMatches) 2 else 0) +
+                (if (artistMatches) 1 else 0)
+            score to result.artworkUrl
+        }.maxByOrNull { it.first }?.second
     }
 }

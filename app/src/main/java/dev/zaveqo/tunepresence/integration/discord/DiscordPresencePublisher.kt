@@ -219,6 +219,9 @@ object DiscordPresencePublisher {
         )
         if (submission == lastPresenceSubmission) return
 
+        if (submission.artworkUrl == null) {
+            requestArtworkLookup(media)
+        }
         DiscordSdkBridge.connect()
         DiscordSdkBridge.setPresence(
             activityName = submission.activityName,
@@ -230,9 +233,6 @@ object DiscordPresencePublisher {
         )
         lastPresenceSubmission = submission
         clearAlreadySubmitted = false
-        if (media.artworkUrl == null) {
-            requestArtworkLookup(media)
-        }
         mutableStatus.value = DiscordPresenceStatus(
             title = if (isPlaying) PresenceTitle.SHARING_MUSIC else PresenceTitle.SHARING_PAUSED,
             detail = PresenceDetail.UPDATING,
@@ -256,17 +256,9 @@ object DiscordPresencePublisher {
             try {
                 val artworkUrl = ItunesArtworkResolver.resolve(media.artist, album, media.title)
                     ?: return@execute
-                val current = MediaPresenceStore.media.value
-                if (
-                    current.hasTrack &&
-                    current.title == media.title &&
-                    current.artist == media.artist &&
-                    current.album == media.album &&
-                    current.sourcePackageName == media.sourcePackageName &&
-                    current.artworkUrl == null
-                ) {
-                    publish(current.copy(artworkUrl = artworkUrl))
-                }
+                val updatedMedia = MediaPresenceStore.applyResolvedArtwork(media, artworkUrl)
+                    ?: return@execute
+                publish(updatedMedia)
             } finally {
                 synchronized(pendingArtworkLookups) {
                     pendingArtworkLookups.remove(key)
