@@ -98,7 +98,7 @@ object MediaPresenceStore {
     }
 
     private fun applicationLabel(context: Context, packageName: String): String {
-        return applicationLabels[packageName] ?: try {
+        val label = applicationLabels[packageName] ?: try {
             context.packageManager.getApplicationLabel(
                 context.packageManager.getApplicationInfo(packageName, 0)
             ).toString().also { applicationLabels.putIfAbsent(packageName, it) }
@@ -106,5 +106,6 @@ object MediaPresenceStore {
             context.getString(R.string.music_app_fallback)
                 .also { applicationLabels.putIfAbsent(packageName, it) }
         }
+        return MediaSourceIdentity.displayLabel(packageName, label)
     }
 }

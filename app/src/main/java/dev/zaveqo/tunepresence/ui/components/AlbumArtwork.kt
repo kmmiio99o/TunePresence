@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -22,7 +21,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -99,7 +97,7 @@ internal fun AlbumArtwork(
         MaterialArtworkMorphShape(morphFrom, morphTo, shapeProgress.value)
     }
     Box(
-        modifier = modifier.size(176.dp),
+        modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         Box(

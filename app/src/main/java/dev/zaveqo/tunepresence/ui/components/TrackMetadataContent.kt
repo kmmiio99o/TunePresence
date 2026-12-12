@@ -32,12 +32,16 @@ internal data class TrackMetadata(
     val title: String,
     val artist: String,
     val album: String,
-    val sourceApp: String,
     val hasTrack: Boolean
 )
 
 @Composable
-internal fun TrackMetadataContent(metadata: TrackMetadata, reducedMotion: Boolean) {
+internal fun TrackMetadataContent(
+    metadata: TrackMetadata,
+    reducedMotion: Boolean,
+    compact: Boolean = false,
+    veryCompact: Boolean = false
+) {
     AnimatedContent(
         targetState = metadata,
         contentKey = { it.identity },
@@ -69,32 +73,48 @@ internal fun TrackMetadataContent(metadata: TrackMetadata, reducedMotion: Boolea
         },
         label = "track-metadata"
     ) { track ->
+        val artist = track.artist.ifBlank {
+            if (track.hasTrack) "" else stringResource(R.string.play_something)
+        }
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
         ) {
             Text(
                 text = track.title.ifBlank { stringResource(R.string.nothing_playing) },
-                style = MaterialTheme.typography.headlineSmall,
+                style = when {
+                    veryCompact -> MaterialTheme.typography.titleLarge
+                    compact -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.displaySmall
+                }.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = track.artist.ifBlank {
-                    if (track.hasTrack) track.sourceApp else stringResource(R.string.play_something)
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (artist.isNotBlank()) {
+                Text(
+                    text = artist,
+                    style = when {
+                        veryCompact -> MaterialTheme.typography.bodyMedium
+                        compact -> MaterialTheme.typography.titleMedium
+                        else -> MaterialTheme.typography.titleLarge
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             if (track.hasTrack && track.album.isNotBlank()) {
                 Text(
                     text = track.album,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = when {
+                        veryCompact -> MaterialTheme.typography.labelMedium
+                        compact -> MaterialTheme.typography.bodySmall
+                        else -> MaterialTheme.typography.bodyMedium
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

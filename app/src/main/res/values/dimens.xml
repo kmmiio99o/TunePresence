@@ -2,4 +2,6 @@
     <dimen name="app_bar_expanded_height">128dp</dimen>
     <dimen name="app_bar_collapsed_height">64dp</dimen>
     <dimen name="screen_content_top_spacing">0dp</dimen>
+    <dimen name="home_content_top_spacing">32dp</dimen>
+    <dimen name="now_playing_artwork_size">320dp</dimen>
 </resources>

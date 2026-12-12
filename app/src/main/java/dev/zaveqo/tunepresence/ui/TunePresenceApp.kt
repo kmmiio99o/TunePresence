@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.AppSettingsStore
 import dev.zaveqo.tunepresence.data.MediaPresenceStore
+import dev.zaveqo.tunepresence.data.MediaTransportStore
 import dev.zaveqo.tunepresence.integration.discord.DiscordPresencePublisher
 import dev.zaveqo.tunepresence.service.NotificationAccess
 import dev.zaveqo.tunepresence.service.GlobalPresenceTileService
@@ -92,6 +93,7 @@ import kotlinx.coroutines.withContext
 fun TunePresenceApp() {
     val context = LocalContext.current
     val media by MediaPresenceStore.media.collectAsState()
+    val mediaControls by MediaTransportStore.actions.collectAsState()
     val settings by AppSettingsStore.settings.collectAsState()
     val discordStatus by DiscordPresencePublisher.status.collectAsState()
     var notificationAccess by remember { mutableStateOf(NotificationAccess.isEnabled(context)) }
@@ -288,16 +290,9 @@ fun TunePresenceApp() {
                     0 -> {
                         HomeScreen(
                             media = media,
-                            discordStatus = discordStatus,
-                            presenceEnabled = settings.presenceEnabled,
-                            notificationAccessEnabled = notificationAccess,
+                            mediaControls = mediaControls,
                             batteryOptimizationDisabled = batteryOptimizationDisabled,
                             onManageBatteryOptimization = ::openBatterySettings,
-                            onGrantNotificationAccess = {
-                                context.startActivity(
-                                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                )
-                            },
                             modifier = Modifier.fillMaxSize()
                         )
                     }

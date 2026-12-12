@@ -9,6 +9,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import dev.zaveqo.tunepresence.data.AppSettingsStore
 import dev.zaveqo.tunepresence.data.MediaPresenceStore
+import dev.zaveqo.tunepresence.data.MediaTransportStore
 import dev.zaveqo.tunepresence.integration.discord.DiscordPresencePublisher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,12 +45,14 @@ class MusicNotificationListener : NotificationListenerService() {
         settingsObserver = null
         unregisterControllers()
         MediaPresenceStore.clear()
+        MediaTransportStore.clear()
         DiscordPresencePublisher.clear()
         super.onListenerDisconnected()
     }
 
     override fun onDestroy() {
         serviceScope.cancel()
+        MediaTransportStore.clear()
         super.onDestroy()
     }
 
@@ -112,6 +115,7 @@ class MusicNotificationListener : NotificationListenerService() {
 
             if (current == null) {
                 MediaPresenceStore.clear()
+                MediaTransportStore.clear()
                 DiscordPresencePublisher.clear()
             } else {
                 publish(current)
@@ -122,6 +126,7 @@ class MusicNotificationListener : NotificationListenerService() {
     }
 
     private fun publish(controller: MediaController) {
+        MediaTransportStore.update(controller)
         MediaPresenceStore.update(
             context = this,
             metadata = controller.metadata,
