@@ -63,10 +63,13 @@ fun UpdatesScreen(
                     end = 20.dp,
                     bottom = 112.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
                     AppUpdateSection(onUpdateAvailabilityChanged)
+                }
+                item {
+                    CommitHistorySection()
                 }
             }
         }

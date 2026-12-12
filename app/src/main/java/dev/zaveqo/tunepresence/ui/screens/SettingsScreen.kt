@@ -381,7 +381,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.about_update_title),
                         subtitle = updateVersionName?.let {
                             stringResource(R.string.about_update_available, it)
-                        } ?: stringResource(R.string.about_update_description),
+                        }.orEmpty(),
                         onClick = onOpenUpdates
                     )
                     SettingsDivider()

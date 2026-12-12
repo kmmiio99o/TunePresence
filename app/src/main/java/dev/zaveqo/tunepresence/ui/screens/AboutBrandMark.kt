@@ -17,9 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import kotlin.math.PI
@@ -45,20 +48,7 @@ private val CookieShape = GenericShape { size, _ ->
 
 @Composable
 internal fun AboutBrandMark(reducedMotion: Boolean) {
-    val rotation = if (reducedMotion) {
-        0f
-    } else {
-        rememberInfiniteTransition(label = "cookie-shape-rotation")
-            .animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 9_000, easing = LinearEasing)
-                ),
-                label = "cookie-shape-angle"
-            )
-            .value
-    }
+    val rotation = rememberCookieRotation(reducedMotion, "about-cookie-shape")
 
     Box(
         modifier = Modifier.size(132.dp),
@@ -81,3 +71,46 @@ internal fun AboutBrandMark(reducedMotion: Boolean) {
         )
     }
 }
+
+@Composable
+internal fun RotatingCookieIcon(
+    reducedMotion: Boolean,
+    size: Dp,
+    icon: ImageVector,
+    containerColor: Color,
+    contentColor: Color
+) {
+    val rotation = rememberCookieRotation(reducedMotion, "update-cookie-shape")
+    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
+        Surface(
+            modifier = Modifier
+                .size(size * 0.9f)
+                .graphicsLayer { rotationZ = rotation },
+            color = containerColor,
+            shape = CookieShape
+        ) {}
+        androidx.compose.material3.Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(size * 0.45f)
+        )
+    }
+}
+
+@Composable
+private fun rememberCookieRotation(reducedMotion: Boolean, label: String): Float =
+    if (reducedMotion) {
+        0f
+    } else {
+        rememberInfiniteTransition(label = "$label-transition")
+            .animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 9_000, easing = LinearEasing)
+                ),
+                label = "$label-angle"
+            )
+            .value
+    }

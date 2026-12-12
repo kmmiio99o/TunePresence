@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.integration.update.AppUpdateRelease
 
 @Composable
@@ -25,11 +22,12 @@ internal fun AppUpdateContent(
     onReleaseNotes: (String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        AppUpdateHero(state, canInstallUpdates)
-        Text(
-            text = stringResource(R.string.about_update_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        AppUpdateHero(
+            state = state,
+            canInstallUpdates = canInstallUpdates,
+            reducedMotion = reducedMotion,
+            onDownload = onDownload,
+            onReleaseNotes = onReleaseNotes
         )
         if (!reducedMotion && state.isBusy) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -38,9 +36,7 @@ internal fun AppUpdateContent(
             state = state,
             canInstallUpdates = canInstallUpdates,
             onCheckAgain = onCheckAgain,
-            onDownload = onDownload,
             onInstall = onInstall,
-            onReleaseNotes = onReleaseNotes
         )
     }
 }
