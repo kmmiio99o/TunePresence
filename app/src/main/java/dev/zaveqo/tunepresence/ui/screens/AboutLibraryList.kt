@@ -19,10 +19,10 @@ internal data class LibraryLicense(
 
 private val runtimeLibraries = listOf(
     LibraryLicense("Discord Social SDK", "1.11", "Discord SDK terms"),
-    LibraryLicense("Kotlin Standard Library", "2.2.20", "Apache-2.0"),
+    LibraryLicense("Kotlin Standard Library", "2.5.0", "Apache-2.0"),
     LibraryLicense("AndroidX Core KTX", "1.19.1", "Apache-2.0"),
     LibraryLicense("AndroidX Activity Compose", "1.13.0", "Apache-2.0"),
-    LibraryLicense("AndroidX Browser", "1.8.0", "Apache-2.0"),
+    LibraryLicense("AndroidX Browser", "1.10.0", "Apache-2.0"),
     LibraryLicense("AndroidX Lifecycle Runtime KTX", "2.11.1", "Apache-2.0"),
     LibraryLicense("Jetpack Compose UI + Animation", "1.13.1", "Apache-2.0"),
     LibraryLicense("Compose Tooling Preview", "1.13.1", "Apache-2.0"),
