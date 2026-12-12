@@ -16,6 +16,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
@@ -56,7 +57,12 @@ fun UpdatesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .widthIn(max = 680.dp),
-                contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    top = dimensionResource(R.dimen.screen_content_top_spacing),
+                    end = 20.dp,
+                    bottom = 112.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 item {

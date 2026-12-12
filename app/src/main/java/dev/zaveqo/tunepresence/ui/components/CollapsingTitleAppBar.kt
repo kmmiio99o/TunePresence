@@ -26,9 +26,11 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.zaveqo.tunepresence.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,8 +45,8 @@ fun CollapsingTitleAppBar(
     onNavigationClick: (() -> Unit)? = null
 ) {
     val density = LocalDensity.current
-    val expandedHeight = 152.dp
-    val collapsedHeight = 64.dp
+    val expandedHeight = dimensionResource(R.dimen.app_bar_expanded_height)
+    val collapsedHeight = dimensionResource(R.dimen.app_bar_collapsed_height)
     val expandedHeightPx = with(density) { expandedHeight.toPx() }
     val collapsedHeightPx = with(density) { collapsedHeight.toPx() }
     val collapsedFraction = scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f)

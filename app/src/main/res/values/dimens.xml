@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="app_bar_expanded_height">128dp</dimen>
+    <dimen name="app_bar_collapsed_height">64dp</dimen>
+    <dimen name="screen_content_top_spacing">0dp</dimen>
+</resources>
