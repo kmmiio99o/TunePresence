@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 internal const val GITHUB_PROFILE_URL = "https://github.com/kmmiio99o"
+internal const val GITHUB_SPONSORS_URL = "https://github.com/sponsors/kmmiio99o"
 private const val GITHUB_PROFILE_API_URL = "https://api.github.com/users/kmmiio99o"
 private const val GITHUB_AVATAR_HOST = "https://avatars.githubusercontent.com/"
 

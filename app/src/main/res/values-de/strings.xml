@@ -119,8 +119,11 @@
     <string name="about_tagline">Musik im Einklang.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_section_developer">Hauptentwickler</string>
+    <string name="about_section_contributors">Mitwirkende</string>
     <string name="about_avatar_description">GitHub-Profilbild</string>
     <string name="about_avatar_unavailable">GitHub-Profilbild konnte nicht geladen werden.</string>
+    <string name="about_sponsor_action_description">Auf GitHub unterstützen</string>
+    <string name="about_github_action_description">GitHub-Profil öffnen</string>
     <string name="about_section_libraries">Bibliotheken und Lizenzen</string>
     <string name="about_libraries_summary">Von TunePresence verwendete Laufzeitbibliotheken und ihre Lizenzen.</string>
     <string name="about_apache_license">Apache-Lizenz 2.0</string>

@@ -119,8 +119,11 @@
     <string name="about_tagline">Muzyka w jednym rytmie.</string>
     <string name="about_version">Wersja %1$s</string>
     <string name="about_section_developer">Główny twórca</string>
+    <string name="about_section_contributors">Współtwórcy</string>
     <string name="about_avatar_description">Awatar profilu GitHub</string>
     <string name="about_avatar_unavailable">Nie udało się wczytać awatara GitHub.</string>
+    <string name="about_sponsor_action_description">Wesprzyj na GitHubie</string>
+    <string name="about_github_action_description">Otwórz profil GitHub</string>
     <string name="about_section_libraries">Biblioteki i licencje</string>
     <string name="about_libraries_summary">Biblioteki używane przez TunePresence i ich licencje.</string>
     <string name="about_apache_license">Licencja Apache 2.0</string>

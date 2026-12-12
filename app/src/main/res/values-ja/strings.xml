@@ -119,8 +119,11 @@
     <string name="about_tagline">音楽を、ひとつのリズムに。</string>
     <string name="about_version">バージョン %1$s</string>
     <string name="about_section_developer">メイン開発者</string>
+    <string name="about_section_contributors">コントリビューター</string>
     <string name="about_avatar_description">GitHubプロフィール画像</string>
     <string name="about_avatar_unavailable">GitHubアバターを読み込めませんでした。</string>
+    <string name="about_sponsor_action_description">GitHubでスポンサーになる</string>
+    <string name="about_github_action_description">GitHubプロフィールを開く</string>
     <string name="about_section_libraries">ライブラリとライセンス</string>
     <string name="about_libraries_summary">TunePresenceが使用するライブラリとそのライセンスです。</string>
     <string name="about_apache_license">Apache License 2.0</string>

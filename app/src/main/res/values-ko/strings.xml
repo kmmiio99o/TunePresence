@@ -119,8 +119,11 @@
     <string name="about_tagline">음악을, 한 리듬으로.</string>
     <string name="about_version">버전 %1$s</string>
     <string name="about_section_developer">주 개발자</string>
+    <string name="about_section_contributors">기여자</string>
     <string name="about_avatar_description">GitHub 프로필 아바타</string>
     <string name="about_avatar_unavailable">GitHub 아바타를 불러오지 못했어요.</string>
+    <string name="about_sponsor_action_description">GitHub에서 후원하기</string>
+    <string name="about_github_action_description">GitHub 프로필 열기</string>
     <string name="about_section_libraries">라이브러리 및 라이선스</string>
     <string name="about_libraries_summary">TunePresence에서 사용하는 런타임 라이브러리와 라이선스예요.</string>
     <string name="about_apache_license">Apache License 2.0</string>

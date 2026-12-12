@@ -119,8 +119,11 @@
     <string name="about_tagline">เพลงในจังหวะเดียวกัน</string>
     <string name="about_version">เวอร์ชัน %1$s</string>
     <string name="about_section_developer">นักพัฒนาหลัก</string>
+    <string name="about_section_contributors">ผู้มีส่วนร่วม</string>
     <string name="about_avatar_description">รูปโปรไฟล์ GitHub</string>
     <string name="about_avatar_unavailable">โหลดรูปโปรไฟล์ GitHub ไม่สำเร็จ</string>
+    <string name="about_sponsor_action_description">สนับสนุนบน GitHub</string>
+    <string name="about_github_action_description">เปิดโปรไฟล์ GitHub</string>
     <string name="about_section_libraries">ไลบรารีและใบอนุญาต</string>
     <string name="about_libraries_summary">ไลบรารีที่ TunePresence ใช้และใบอนุญาตของแต่ละรายการ</string>
     <string name="about_apache_license">Apache License 2.0</string>

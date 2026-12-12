@@ -119,8 +119,11 @@
     <string name="about_tagline">Music, in sync.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_section_developer">Main developer</string>
+    <string name="about_section_contributors">Contributors</string>
     <string name="about_avatar_description">GitHub profile avatar</string>
     <string name="about_avatar_unavailable">GitHub avatar could not be loaded.</string>
+    <string name="about_sponsor_action_description">Sponsor on GitHub</string>
+    <string name="about_github_action_description">Open GitHub profile</string>
     <string name="about_section_libraries">Libraries and licenses</string>
     <string name="about_libraries_summary">Runtime libraries used by TunePresence and their licenses.</string>
     <string name="about_apache_license">Apache License 2.0</string>

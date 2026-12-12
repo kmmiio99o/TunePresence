@@ -99,8 +99,14 @@ fun AboutScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     AboutSectionHeading(stringResource(R.string.about_section_developer))
                     AboutDeveloperCard(
-                        onClick = { uriHandler.openUri(GITHUB_PROFILE_URL) }
+                        onSponsor = { uriHandler.openUri(GITHUB_SPONSORS_URL) },
+                        onGitHub = { uriHandler.openUri(GITHUB_PROFILE_URL) }
                     )
+                }
+            }
+            if (ABOUT_CONTRIBUTORS.isNotEmpty()) {
+                item {
+                    AboutContributorsSection(ABOUT_CONTRIBUTORS)
                 }
             }
             item {
