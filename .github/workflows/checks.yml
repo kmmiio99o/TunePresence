@@ -4,14 +4,48 @@ on:
   pull_request:
   push:
     branches:
+      - main
       - dev
 
 permissions:
   contents: read
 
 jobs:
+  sdk-extractor-tests:
+    name: Discord SDK archive tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Test Discord SDK archive extraction
+        run: python3 -m unittest discover -s scripts/tests -v
+
+  check-sdk-secrets:
+    name: Check private SDK availability
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - name: Check SDK download secrets
+        id: check
+        shell: bash
+        env:
+          SDK_DOWNLOAD_URL: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_URL }}
+          SDK_DOWNLOAD_TOKEN: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN }}
+        run: |
+          if [[ -n "$SDK_DOWNLOAD_URL" && -n "$SDK_DOWNLOAD_TOKEN" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
   android:
     name: Unit tests, lint, and debug build
+    needs:
+      - sdk-extractor-tests
+      - check-sdk-secrets
+    if: needs.check-sdk-secrets.outputs.available == 'true'
     runs-on: ubuntu-latest
     env:
       GIT_CONFIG_COUNT: "1"
@@ -38,19 +72,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Test Discord SDK archive extraction
-        run: python3 -m unittest discover -s scripts/tests -v
-
       - name: Download Discord Social SDK AAR
         env:
           SDK_DOWNLOAD_URL: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_URL }}
           SDK_DOWNLOAD_TOKEN: ${{ secrets.DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN }}
         run: |
           set -euo pipefail
-          if [[ -z "$SDK_DOWNLOAD_URL" || -z "$SDK_DOWNLOAD_TOKEN" ]]; then
-            echo "::error::Configure DISCORD_SOCIAL_SDK_DOWNLOAD_URL and DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN repository secrets. See docs/discord-social-sdk.md."
-            exit 1
-          fi
           if [[ "$SDK_DOWNLOAD_URL" != https://* ]]; then
             echo "::error::The Discord SDK download URL must use HTTPS."
             exit 1
@@ -69,3 +96,22 @@ jobs:
 
       - name: Run Android checks
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tunepresence-debug-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  android-skipped:
+    name: Android build skipped (private SDK unavailable)
+    needs:
+      - sdk-extractor-tests
+      - check-sdk-secrets
+    if: needs.check-sdk-secrets.outputs.available != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain skipped Android build
+        run: echo "::notice::Android compilation requires the private Discord Social SDK download secrets. The public SDK archive tests ran; Android build checks were skipped."

@@ -62,13 +62,25 @@ settings.
 
 ## Checks and releases
 
-GitHub Actions runs unit tests, Android lint, and a debug build for pull requests
-and pushes to `main`. The release workflow also runs on every push to `main`; if
-the SDK download, tests, lint, and release build pass, it creates a separate
-GitHub Release with a signed APK, `app-release.apk.sha256.txt`, and update
-manifest. You do not need to create or push a tag: the workflow generates a
-unique release identifier for each main-branch run. The APK version code
-increases with each release run.
+GitHub Actions runs the Discord SDK archive tests for pull requests and pushes
+to `main` or `dev`. When the private SDK download credentials are available, it
+also runs Android unit tests, lint, and a debug build, then uploads the debug APK
+as a workflow artifact. Fork pull requests cannot access repository secrets, so
+their Android build is explicitly skipped while the public archive tests still
+run.
+
+To publish a release, add curated notes at
+`.github/release-notes/vX.Y.Z.md` and push a semantic version tag such as
+`v0.1.2` from the intended `main` commit. The release workflow builds and signs
+the APK, creates its SHA-256 checksum and update manifest, then publishes them
+with the curated notes. If no version-specific note file exists, it generates
+categorized notes from merged pull requests. The APK's version name matches the
+tag, and its version code increases with each release workflow run.
+
+```shell
+git tag -a v0.1.2 -m "TunePresence v0.1.2"
+git push origin v0.1.2
+```
 
 The workflows need the SDK AAR from a private HTTPS endpoint. Add these
 repository Actions secrets and point them to a secured artifact location:

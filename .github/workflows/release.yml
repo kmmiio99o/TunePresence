@@ -2,8 +2,8 @@ name: Android release
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - "v*.*.*"
 
 permissions:
   contents: write
@@ -19,6 +19,23 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate release tag
+        id: version
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Release tags must use the vMAJOR.MINOR.PATCH format, for example v0.1.2."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Release tags must point to a commit on main."
+            exit 1
+          fi
+          echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "code=$((110000000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -67,11 +84,13 @@ jobs:
             "$SDK_ARCHIVE" app/libs/discord_partner_sdk.aar
 
       - name: Build release APK
+        env:
+          RELEASE_VERSION_CODE: ${{ steps.version.outputs.code }}
+          RELEASE_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
-          release_version_code=$((110000000 + GITHUB_RUN_NUMBER))
           ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease \
-            -PreleaseVersionCode="$release_version_code" \
-            -PreleaseVersionName="0.1.1+${GITHUB_RUN_NUMBER}"
+            -PreleaseVersionCode="$RELEASE_VERSION_CODE" \
+            -PreleaseVersionName="$RELEASE_VERSION_NAME"
 
       - name: Sign release APK
         env:
@@ -102,9 +121,10 @@ jobs:
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$SIGNED_APK"
 
       - name: Create SHA-256 update manifest
+        env:
+          RELEASE_VERSION_CODE: ${{ steps.version.outputs.code }}
+          RELEASE_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
-          export RELEASE_VERSION_CODE=$((110000000 + GITHUB_RUN_NUMBER))
-          export RELEASE_VERSION_NAME="0.1.1+${GITHUB_RUN_NUMBER}"
           python3 - <<'PY'
           import hashlib
           import json
@@ -130,16 +150,22 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
-          RELEASE_TAG="main-${GITHUB_RUN_NUMBER}"
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          set -euo pipefail
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "::error::Release $RELEASE_TAG already exists; refusing to overwrite it."
             exit 1
           fi
-          gh release create "$RELEASE_TAG" "$APK_PATH" \
+          CURATED_NOTES=".github/release-notes/${RELEASE_TAG}.md"
+          NOTES_ARGS=(--generate-notes)
+          if [[ -f "$CURATED_NOTES" ]]; then
+            NOTES_ARGS=(--notes-file "$CURATED_NOTES")
+          fi
+          gh release create "$RELEASE_TAG" \
+            app/build/outputs/apk/release/app-release.apk \
             app-release.apk.sha256.txt \
             update.json \
-            --title "TunePresence 0.1.1+${GITHUB_RUN_NUMBER}" \
-            --generate-notes \
-            --target "$GITHUB_SHA"
+            --title "TunePresence v${RELEASE_VERSION_NAME}" \
+            "${NOTES_ARGS[@]}"
