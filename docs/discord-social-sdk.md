@@ -33,14 +33,19 @@ expired. Prefer a stable HTTPS endpoint that can provide a fresh SDK download.
 The workflows download the SDK artifact and extract the Prefab-enabled AAR into
 the expected local path for the duration of the job. The download may be the
 AAR itself or a ZIP bundle containing `discord_partner_sdk.aar`. Do not add the
-AAR to Git or publish it as a standalone repository artifact. Forked pull
-requests cannot access repository secrets, so their
-Android build checks stop at the SDK download step. Android checks run on pull
-requests and pushes to `main`. The release workflow also runs on pushes to
-`main` and publishes a separate GitHub Release with a signed APK,
-`app-release.apk.sha256.txt`, and update manifest when its build succeeds. It
-generates a unique release identifier for each main-branch run; the trigger is
-a branch push, not a tag push.
+AAR to Git or publish it as a standalone repository artifact. Public SDK
+archive tests run on pull requests and pushes to `main` or `dev`. Android
+checks run when the private SDK download secrets are available. Forked pull
+requests cannot access repository secrets, so their Android build is explicitly
+skipped while the public archive tests still run.
+
+The release workflow runs when a `vMAJOR.MINOR.PATCH` tag is pushed to a commit
+on `main`. It publishes a signed APK, `app-release.apk.sha256.txt`, and an
+update manifest to a GitHub Release. If
+`.github/release-notes/<tag>.md` exists, the workflow uses those curated notes;
+otherwise it generates categorized notes from merged pull requests. The APK
+version name matches the tag, and its version code increases with each release
+workflow run.
 
 The release job also requires these repository Actions secrets:
 

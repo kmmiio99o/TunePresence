@@ -1,89 +1,166 @@
-# TunePresence
+<div align="center">
 
-TunePresence brings the track you are listening to into your Discord activity.
-It reads active Android media sessions and reflects whether playback is playing
-or paused. When playback stops, TunePresence clears the activity.
+  <img src="assets/tunepresence-about.gif" width="144">
 
-Built for Android with Kotlin, Jetpack Compose, and Material 3 Expressive.
+  <h1>TunePresence</h1>
 
-## What it can do
+  <p>
+    <strong>Music, in sync.</strong><br>
+    Let Discord show what you’re listening to on Android—whether the track is playing or paused.
+  </p>
 
-- Share the current track and playback state through Discord Social SDK.
-- Show paused activity, or clear the Discord activity when playback is paused.
-- Choose which media apps can share activity by excluding individual apps.
-- Turn Rich Presence on or off from Settings or the Quick Settings tile.
-- Connect Discord during setup and view the connected profile in Settings.
-- Keep listening for media sessions in the background after notification access
-  is granted. Android battery settings may affect background reliability.
+  <p>
+    <a href="https://github.com/kmmiio99o/TunePresence/releases/latest"><strong>Download</strong></a> ·
+    <a href="#features"><strong>Features</strong></a> ·
+    <a href="#build-from-source"><strong>Build from source</strong></a> ·
+    <a href="#privacy-and-permissions"><strong>Privacy</strong></a> ·
+    <a href="https://github.com/kmmiio99o/TunePresence/issues/new/choose"><strong>Report an issue</strong></a>
+  </p>
 
-## Requirements
+  <p>
+    <a href="https://github.com/kmmiio99o/TunePresence/releases/latest">
+      <img src="https://img.shields.io/badge/Download-latest%20APK-42D9B3?style=for-the-badge&logo=android&logoColor=17223F&labelColor=17223F" alt="Download the latest APK">
+    </a>
+  </p>
 
-- Android 7.0 (API 24) or newer to run the app.
+  <p>
+    <img src="https://img.shields.io/github/v/release/kmmiio99o/TunePresence?style=for-the-badge&color=42D9B3&labelColor=17223F&logo=github" alt="Latest release">
+    <img src="https://img.shields.io/github/actions/workflow/status/kmmiio99o/TunePresence/checks.yml?branch=main&style=for-the-badge&label=Android%20checks" alt="Android checks">
+    <img src="https://img.shields.io/github/license/kmmiio99o/TunePresence?style=for-the-badge&color=42D9B3&labelColor=17223F" alt="Mozilla Public License 2.0">
+  </p>
+
+</div>
+
+---
+
+TunePresence reads active Android media sessions and shares the current track
+and playback state through Discord Social SDK. It’s built with Kotlin, Jetpack
+Compose, and Material 3 Expressive.
+
+<a id="features"></a>
+## ✨ Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎧 Live listening status</h3>
+      <ul>
+        <li>Share track details and artwork with your Discord activity.</li>
+        <li>Show when a track is playing or paused.</li>
+        <li>Choose whether paused tracks should remain visible.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎛️ Your playback, your choice</h3>
+      <ul>
+        <li>Exclude individual media apps from sharing activity.</li>
+        <li>Toggle Rich Presence from Settings or the Quick Settings tile.</li>
+        <li>Keep listening for media sessions in the background.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔗 Discord connection</h3>
+      <ul>
+        <li>Authorize your Discord account in the app.</li>
+        <li>See the connected profile in Settings.</li>
+        <li>Use the Discord Android app, signed in to your account.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛡️ Verified updates</h3>
+      <ul>
+        <li>Check for updates in Settings or when the app starts.</li>
+        <li>Verify downloaded APKs before opening Android’s installer.</li>
+        <li>Review the release notes before installing an update.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+## 📥 Download
+
+<div align="center">
+
+  <a href="https://github.com/kmmiio99o/TunePresence/releases/latest">
+    <img src="https://img.shields.io/badge/Get%20TunePresence-GitHub%20Releases-42D9B3?style=for-the-badge&logo=github&logoColor=white&labelColor=17223F" alt="Get TunePresence from GitHub Releases">
+  </a>
+
+</div>
+
+Download the signed APK from [GitHub Releases](https://github.com/kmmiio99o/TunePresence/releases/latest).
+Android will ask you to approve installation. To update an existing installation,
+use a release signed with the same key.
+
+## 🚀 Get started
+
+1. Install TunePresence and open it.
+2. Connect your Discord account.
+3. Grant notification access when Android asks. TunePresence uses it to observe
+   active media sessions.
+4. Start playback in a media app. TunePresence will publish the supported track
+   details and playback state.
+
+You can turn Rich Presence off at any time. This clears your current Discord
+activity while keeping your account authorization saved.
+
+<a id="build-from-source"></a>
+## 🛠️ Build from source
+
+### Requirements
+
+- Android 7.0 (API 24) or newer to run TunePresence.
 - Android SDK Platform 37.1, JDK 25, NDK 28.2.13676358, and CMake 3.22.1 to build.
-- Discord Social SDK 1.11 for Android, obtained through Discord's official
+- Discord Social SDK 1.11 for Android, obtained through Discord’s official
   developer distribution.
-- The Discord Android app installed and signed in.
+- The Discord Android app, installed and signed in, to publish activity.
 
-The SDK AAR is not included in this repository. Obtain it through Discord's
-official developer distribution and place the Android release file at:
+The Discord SDK AAR is not included in this repository. Obtain it through
+Discord’s official developer distribution and place the Android release file at:
 
 ```text
 app/libs/discord_partner_sdk.aar
 ```
 
-The AAR is excluded so its distribution remains subject to Discord's terms. See
-[Discord Social SDK setup](docs/discord-social-sdk.md) for the full build and
-runtime requirements.
+See [Discord Social SDK setup](docs/discord-social-sdk.md) for SDK terms,
+runtime details, and GitHub Actions configuration.
 
-## Build and test
+### Build and test
 
 Open the project in Android Studio after installing the requirements above, or
-run these commands from the repository root:
+run this command from the repository root:
 
 ```shell
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-Android notification access must be enabled for TunePresence to observe media
-sessions. Rich Presence can be switched off at any time; doing so clears the
-current Discord activity while keeping the account authorization saved.
+## 🔄 Checks and releases
 
-## Check for updates
+GitHub Actions runs the public Discord SDK archive tests for pull requests and
+pushes to `main` or `dev`. When the private SDK download credentials are
+available, it also runs Android unit tests, lint, and a debug build, then
+uploads the debug APK as a workflow artifact. Fork pull requests cannot access
+repository secrets, so their Android build is explicitly skipped while the
+public archive tests still run.
 
-Open **Settings → App updates** to check manually. TunePresence also checks when
-the app starts and every 24 hours while it remains in the foreground. An update
-badge appears on Settings when a release is available. The app compares the
-installed APK's SHA-256 digest with the release's `app-release.apk.sha256.txt`;
-it only offers an update when they differ. Downloaded APKs are additionally
-checked for their digest, package name, version, and signing certificate before
-Android's installer opens. Android still requires the user to approve
-installation and may ask you to allow installs from TunePresence in system
-settings.
-
-## Checks and releases
-
-GitHub Actions runs the Discord SDK archive tests for pull requests and pushes
-to `main` or `dev`. When the private SDK download credentials are available, it
-also runs Android unit tests, lint, and a debug build, then uploads the debug APK
-as a workflow artifact. Fork pull requests cannot access repository secrets, so
-their Android build is explicitly skipped while the public archive tests still
-run.
-
-To publish a release, add curated notes at
-`.github/release-notes/vX.Y.Z.md` and push a semantic version tag such as
-`v0.1.2` from the intended `main` commit. The release workflow builds and signs
-the APK, creates its SHA-256 checksum and update manifest, then publishes them
-with the curated notes. If no version-specific note file exists, it generates
-categorized notes from merged pull requests. The APK's version name matches the
-tag, and its version code increases with each release workflow run.
+Releases are created from semantic-version tags on commits in `main`. To publish
+one, add curated notes at `.github/release-notes/vX.Y.Z.md`, then push a tag such
+as `v0.1.2`:
 
 ```shell
 git tag -a v0.1.2 -m "TunePresence v0.1.2"
 git push origin v0.1.2
 ```
 
-The workflows need the SDK AAR from a private HTTPS endpoint. Add these
-repository Actions secrets and point them to a secured artifact location:
+The workflow builds and signs the APK, creates its SHA-256 checksum and update
+manifest, and publishes them with the curated notes. If no version-specific
+note file exists, it generates categorized notes from merged pull requests.
+The APK version name matches the tag, and its version code increases with each
+release workflow run.
+
+The workflows need the SDK AAR from a private HTTPS endpoint. Configure these
+repository Actions secrets with access to that secured artifact:
 
 - `DISCORD_SOCIAL_SDK_DOWNLOAD_URL`
 - `DISCORD_SOCIAL_SDK_DOWNLOAD_TOKEN`
@@ -99,33 +176,33 @@ keytool -genkeypair -v \
 base64 -w 0 tunepresence-release.jks
 ```
 
-Add the base64 output and the key details as repository Actions secrets:
+Add the base64 output and key details as repository Actions secrets:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and
 `ANDROID_KEY_PASSWORD`. Back up the keystore securely; losing it prevents future
 updates from installing over builds signed with that key. **Never commit the
 keystore or its passwords.** The release workflow fails rather than publishing
 an unsigned APK if signing secrets are missing.
 
-Pull requests from forks cannot access repository secrets, so their Android
-build checks stop at the SDK download step. Do not expose the private SDK
-download credentials to untrusted pull request code.
-
-## Privacy and permissions
+<a id="privacy-and-permissions"></a>
+## 🔒 Privacy and permissions
 
 Android notification-listener access lets TunePresence observe active media
-sessions. The app uses track metadata and playback state to update Discord
-activity. Exclude individual media apps or turn Rich Presence off in Settings
-whenever you do not want activity shared.
+sessions. When Rich Presence is enabled, supported track metadata and playback
+state are sent to Discord. You can exclude individual media apps, turn off
+paused activity, or disable Rich Presence in Settings.
 
-## Contributing
+Android battery settings may affect background reliability. If updates do not
+arrive while TunePresence is in the background, check your device’s battery
+settings for the app.
+
+## 🤝 Contributing and support
 
 Use the [bug report](.github/ISSUE_TEMPLATE/bug_report.yml) or
 [feature request](.github/ISSUE_TEMPLATE/feature_request.yml) form, or open a
-pull request using the repository template. The forms do not request Discord
-usernames or account IDs; remove tokens and personal information from any logs
-you share.
+pull request using the repository template. Remove tokens and personal
+information from logs before sharing them.
 
-## License
+## 📄 License
 
 TunePresence source code is licensed under the Mozilla Public License 2.0; see
 [`LICENSE`](LICENSE). The license does not apply to Discord Social SDK or other
