@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,7 +30,6 @@ import dev.zaveqo.tunepresence.ui.rememberSystemReducedMotionEnabled
 fun NowPlayingCard(media: CurrentMedia, modifier: Modifier = Modifier) {
     val reducedMotion = rememberSystemReducedMotionEnabled()
     val identity = artworkIdentity(media)
-    val artworkShapeToken = remember(identity) { ArtworkShapeToken.entries.random() }
     val metadata = TrackMetadata(
         identity = identity,
         title = media.title,
@@ -89,7 +87,6 @@ fun NowPlayingCard(media: CurrentMedia, modifier: Modifier = Modifier) {
             AlbumArtwork(
                 bitmap = media.artwork,
                 identity = identity,
-                shapeToken = artworkShapeToken,
                 reducedMotion = reducedMotion,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
