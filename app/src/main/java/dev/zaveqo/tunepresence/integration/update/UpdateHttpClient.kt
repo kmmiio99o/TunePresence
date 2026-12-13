@@ -13,11 +13,18 @@ internal object UpdateConfig {
     const val UPDATE_METADATA_NAME = "update.json"
     const val RELEASE_APK_NAME = "app-release.apk"
     const val RELEASE_CHECKSUM_NAME = "app-release.apk.sha256.txt"
+    private const val ABI_APK_PREFIX = "app-release-"
+    val RELEASE_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
     const val UPDATE_CACHE_DIRECTORY = "updates"
     const val MAX_API_RESPONSE_BYTES = 2 * 1024 * 1024
     const val MAX_METADATA_BYTES = 16 * 1024
     const val MAX_CHECKSUM_BYTES = 256
     const val MAX_APK_BYTES = 200L * 1024 * 1024
+
+    fun apkNameForAbi(abi: String): String? =
+        abi.takeIf(RELEASE_ABIS::contains)?.let { "$ABI_APK_PREFIX$it.apk" }
+
+    fun checksumNameForApk(apkName: String): String = "$apkName.sha256.txt"
 }
 
 internal object UpdateHttpClient {

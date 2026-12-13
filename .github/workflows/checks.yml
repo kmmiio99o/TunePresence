@@ -44,7 +44,7 @@ jobs:
           fi
 
   android:
-    name: Unit tests, lint, and debug build
+    name: Unit tests, lint, and release build
     needs:
       - sdk-extractor-tests
       - check-sdk-secrets
@@ -98,15 +98,7 @@ jobs:
             "$SDK_ARCHIVE" app/libs/discord_partner_sdk.aar
 
       - name: Run Android checks
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: tunepresence-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
+        run: ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
 
   android-skipped:
     name: Android build skipped (private SDK unavailable)

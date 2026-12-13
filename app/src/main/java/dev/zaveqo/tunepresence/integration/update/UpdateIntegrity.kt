@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 
 private val SHA256_PATTERN = Regex("[0-9a-fA-F]{64}")
-private val APK_CHECKSUM_FILE_PATTERN = Regex("^([0-9a-fA-F]{64})\\s+app-release\\.apk$")
 
 internal fun isValidSha256(value: String): Boolean = SHA256_PATTERN.matches(value)
 
@@ -16,8 +15,9 @@ internal fun matchesSha256(actual: String, expected: String): Boolean =
             expected.lowercase().toByteArray(StandardCharsets.US_ASCII)
         )
 
-internal fun parseApkSha256File(contents: String): String? =
-    APK_CHECKSUM_FILE_PATTERN.matchEntire(contents.trim())
+internal fun parseApkSha256File(contents: String, expectedApkName: String): String? =
+    Regex("^([0-9a-fA-F]{64})\\s+${Regex.escape(expectedApkName)}$")
+        .matchEntire(contents.trim())
         ?.groupValues
         ?.get(1)
         ?.lowercase()

@@ -132,17 +132,16 @@ Open the project in Android Studio after installing the requirements above, or
 run this command from the repository root:
 
 ```shell
-./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew testReleaseUnitTest lintRelease assembleRelease
 ```
 
 ## 🔄 Checks and releases
 
 GitHub Actions runs the public Discord SDK archive tests for pull requests and
 pushes to `main` or `dev`. When the private SDK download credentials are
-available, it also runs Android unit tests, lint, and a debug build, then
-uploads the debug APK as a workflow artifact. Fork pull requests cannot access
-repository secrets, so their Android build is explicitly skipped while the
-public archive tests still run.
+available, it also runs Android unit tests, release lint, and a release build.
+Fork pull requests cannot access repository secrets, so their Android build is
+explicitly skipped while the public archive tests still run.
 
 Releases are created from semantic-version tags on commits in `main`. To publish
 one, add curated notes at `.github/release-notes/vX.Y.Z.md`, then push a tag such
@@ -153,11 +152,12 @@ git tag -a v0.1.2 -m "TunePresence v0.1.2"
 git push origin v0.1.2
 ```
 
-The workflow builds and signs the APK, creates its SHA-256 checksum and update
-manifest, and publishes them with the curated notes. If no version-specific
-note file exists, it generates categorized notes from merged pull requests.
-The APK version name matches the tag, and its version code increases with each
-release workflow run.
+The workflow builds, signs, and verifies universal and ABI-specific APKs, then
+publishes each with a SHA-256 checksum and an update manifest. The in-app
+updater selects a compatible ABI APK and falls back to the universal APK. If no
+version-specific note file exists, the workflow generates categorized notes
+from merged pull requests. The APK version name matches the tag, and its
+version code increases with each release workflow run.
 
 The workflows need the SDK AAR from a private HTTPS endpoint. Configure these
 repository Actions secrets with access to that secured artifact:
@@ -181,7 +181,7 @@ Add the base64 output and key details as repository Actions secrets:
 `ANDROID_KEY_PASSWORD`. Back up the keystore securely; losing it prevents future
 updates from installing over builds signed with that key. **Never commit the
 keystore or its passwords.** The release workflow fails rather than publishing
-an unsigned APK if signing secrets are missing.
+unsigned APKs if signing secrets are missing.
 
 <a id="privacy-and-permissions"></a>
 ## 🔒 Privacy and permissions

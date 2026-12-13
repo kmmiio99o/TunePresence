@@ -40,8 +40,10 @@ requests cannot access repository secrets, so their Android build is explicitly
 skipped while the public archive tests still run.
 
 The release workflow runs when a `vMAJOR.MINOR.PATCH` tag is pushed to a commit
-on `main`. It publishes a signed APK, `app-release.apk.sha256.txt`, and an
-update manifest to a GitHub Release. If
+on `main`. It publishes signed universal and ABI-specific APKs, a matching
+SHA-256 checksum file for each APK, and an update manifest to a GitHub Release.
+`app-release.apk` remains the universal compatibility APK; ABI APKs use names
+such as `app-release-arm64-v8a.apk`. If
 `.github/release-notes/<tag>.md` exists, the workflow uses those curated notes;
 otherwise it generates categorized notes from merged pull requests. The APK
 version name matches the tag, and its version code increases with each release
@@ -57,14 +59,15 @@ The release job also requires these repository Actions secrets:
 Generate the signing keystore on a trusted machine, keep it outside this
 repository, and store a secure backup. Add the base64-encoded keystore and its
 credentials as Actions secrets. Never commit the keystore or passwords. The
-workflow signs the APK with those secrets and does not fall back to publishing
-an unsigned build.
+workflow signs every APK with those secrets and does not fall back to publishing
+unsigned builds.
 
-The in-app updater reads the latest public GitHub Release and compares the
-installed APK's SHA-256 with `app-release.apk.sha256.txt` to determine whether an
-update is available. It then verifies downloaded APK bytes against the checksum
-and checks the package name, version, and signing certificate before handing it
-to Android's installer. Installation always requires user confirmation.
+The in-app updater reads the latest public GitHub Release, chooses the first
+available APK matching the device's supported ABIs, and falls back to the
+universal APK for older releases or unsupported architectures. It checks the
+selected APK's matching checksum and verifies downloaded APK bytes, package
+name, version, and signing certificate before handing it to Android's installer.
+Installation always requires user confirmation.
 
 ## Runtime requirements
 

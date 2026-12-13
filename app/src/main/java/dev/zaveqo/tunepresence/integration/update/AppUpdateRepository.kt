@@ -27,18 +27,12 @@ class AppUpdateRepository(context: Context) {
                 .firstOrNull { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
                 ?: return UpdateCheckResult.UpToDate
 
-            val assets = release.getJSONArray("assets")
-            val updateUrl = findAsset(assets, UpdateConfig.UPDATE_METADATA_NAME)
-                .getString("browser_download_url")
-            val apkUrl = findAsset(assets, UpdateConfig.RELEASE_APK_NAME)
-                .getString("browser_download_url")
-            val checksumUrl = findAsset(assets, UpdateConfig.RELEASE_CHECKSUM_NAME)
-                .getString("browser_download_url")
+            val assetsByName = releaseAssetsByName(release.getJSONArray("assets"))
+            val updateUrl = assetsByName[UpdateConfig.UPDATE_METADATA_NAME]
+                ?: throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
             val releaseUrl = release.getString("html_url")
             if (
                 !UpdateHttpClient.isTunePresenceAssetUrl(updateUrl) ||
-                !UpdateHttpClient.isTunePresenceAssetUrl(apkUrl) ||
-                !UpdateHttpClient.isTunePresenceAssetUrl(checksumUrl) ||
                 !UpdateHttpClient.isTunePresencePageUrl(releaseUrl)
             ) {
                 throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
@@ -50,10 +44,33 @@ class AppUpdateRepository(context: Context) {
             )
             val versionCode = metadata.getLong("versionCode")
             val versionName = metadata.getString("versionName")
-            val apkSha256 = metadata.getString("apkSha256").lowercase()
+            val universalSha256 = metadata.getString("apkSha256").lowercase()
+            if (!isValidSha256(universalSha256)) {
+                throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+            }
+            val abiHashesJson = metadata.optJSONObject("apkSha256ByAbi")
+            val abiHashes = UpdateConfig.RELEASE_ABIS.associateWith { abi ->
+                abiHashesJson?.optString(abi).orEmpty()
+            }
+            val selectedApk = selectReleaseApkAsset(
+                preferredAbis = Build.SUPPORTED_ABIS.toList(),
+                assetsByName = assetsByName,
+                apkSha256ByAbi = abiHashes,
+                universalSha256 = universalSha256
+            ) ?: throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+            val apkSha256 = selectedApk.sha256
+            if (
+                !UpdateHttpClient.isTunePresenceAssetUrl(selectedApk.apkUrl) ||
+                !UpdateHttpClient.isTunePresenceAssetUrl(selectedApk.checksumUrl)
+            ) {
+                throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+            }
             val checksumSha256 = parseApkSha256File(
-                UpdateHttpClient.readHttps(checksumUrl, UpdateConfig.MAX_CHECKSUM_BYTES)
-                    .toString(StandardCharsets.US_ASCII)
+                contents = UpdateHttpClient.readHttps(
+                    selectedApk.checksumUrl,
+                    UpdateConfig.MAX_CHECKSUM_BYTES
+                ).toString(StandardCharsets.US_ASCII),
+                expectedApkName = selectedApk.apkName
             ) ?: throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
             if (
                 versionCode <= 0 ||
@@ -68,7 +85,13 @@ class AppUpdateRepository(context: Context) {
             }
 
             return UpdateCheckResult.Available(
-                AppUpdateRelease(versionCode, versionName, apkSha256, apkUrl, releaseUrl)
+                AppUpdateRelease(
+                    versionCode,
+                    versionName,
+                    apkSha256,
+                    selectedApk.apkUrl,
+                    releaseUrl
+                )
             )
         } catch (exception: AppUpdateException) {
             throw exception
@@ -210,9 +233,16 @@ class AppUpdateRepository(context: Context) {
         }
     }
 
-    private fun findAsset(assets: JSONArray, name: String): JSONObject =
-        (0 until assets.length())
-            .map(assets::getJSONObject)
-            .firstOrNull { it.getString("name") == name }
-            ?: throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+    private fun releaseAssetsByName(assets: JSONArray): Map<String, String> {
+        val result = mutableMapOf<String, String>()
+        for (index in 0 until assets.length()) {
+            val asset = assets.getJSONObject(index)
+            val name = asset.getString("name")
+            val url = asset.getString("browser_download_url")
+            if (result.put(name, url) != null) {
+                throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+            }
+        }
+        return result
+    }
 }

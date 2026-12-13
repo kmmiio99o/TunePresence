@@ -92,7 +92,7 @@ jobs:
             -PreleaseVersionCode="$RELEASE_VERSION_CODE" \
             -PreleaseVersionName="$RELEASE_VERSION_NAME"
 
-      - name: Sign release APK
+      - name: Sign release APKs
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -106,19 +106,34 @@ jobs:
             exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/tunepresence-release.jks"
-          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
-          SIGNED_APK="app/build/outputs/apk/release/app-release.apk"
+          APK_OUTPUT_DIR="app/build/outputs/apk/release"
           trap 'rm -f "$KEYSTORE_PATH"' EXIT
           umask 077
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
-            --ks "$KEYSTORE_PATH" \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEY_PASSWORD \
-            --out "$SIGNED_APK" \
-            "$UNSIGNED_APK"
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$SIGNED_APK"
+          sign_apk() {
+            local unsigned_apk="$1"
+            local signed_apk="$2"
+            if [[ ! -f "$unsigned_apk" ]]; then
+              echo "::error::Expected release APK was not produced: $unsigned_apk"
+              exit 1
+            fi
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$signed_apk" \
+              "$unsigned_apk"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$signed_apk"
+          }
+          sign_apk \
+            "$APK_OUTPUT_DIR/app-universal-release-unsigned.apk" \
+            "$APK_OUTPUT_DIR/app-release.apk"
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            sign_apk \
+              "$APK_OUTPUT_DIR/app-${abi}-release-unsigned.apk" \
+              "$APK_OUTPUT_DIR/app-release-${abi}.apk"
+          done
 
       - name: Create SHA-256 update manifest
         env:
@@ -131,15 +146,25 @@ jobs:
           import os
           from pathlib import Path
 
-          apk = Path("app/build/outputs/apk/release/app-release.apk")
-          digest = hashlib.sha256(apk.read_bytes()).hexdigest()
-          checksum = Path("app-release.apk.sha256.txt")
-          checksum.write_text(f"{digest}  app-release.apk\n", encoding="ascii")
+          output_dir = Path("app/build/outputs/apk/release")
+
+          def create_checksum(apk):
+              digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+              checksum = output_dir / f"{apk.name}.sha256.txt"
+              checksum.write_text(f"{digest}  {apk.name}\n", encoding="ascii")
+              return digest
+
+          universal_digest = create_checksum(output_dir / "app-release.apk")
+          abi_digests = {
+              abi: create_checksum(output_dir / f"app-release-{abi}.apk")
+              for abi in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+          }
 
           manifest = {
               "versionCode": int(os.environ["RELEASE_VERSION_CODE"]),
               "versionName": os.environ["RELEASE_VERSION_NAME"],
-              "apkSha256": digest,
+              "apkSha256": universal_digest,
+              "apkSha256ByAbi": abi_digests,
           }
           Path("update.json").write_text(
               json.dumps(manifest, indent=2) + "\n",
@@ -163,9 +188,19 @@ jobs:
           if [[ -f "$CURATED_NOTES" ]]; then
             NOTES_ARGS=(--notes-file "$CURATED_NOTES")
           fi
+          APK_OUTPUT_DIR="app/build/outputs/apk/release"
+          ASSETS=(
+            "$APK_OUTPUT_DIR/app-release.apk"
+            "$APK_OUTPUT_DIR/app-release.apk.sha256.txt"
+            update.json
+          )
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            ASSETS+=(
+              "$APK_OUTPUT_DIR/app-release-${abi}.apk"
+              "$APK_OUTPUT_DIR/app-release-${abi}.apk.sha256.txt"
+            )
+          done
           gh release create "$RELEASE_TAG" \
-            app/build/outputs/apk/release/app-release.apk \
-            app-release.apk.sha256.txt \
-            update.json \
+            "${ASSETS[@]}" \
             --title "TunePresence v${RELEASE_VERSION_NAME}" \
             "${NOTES_ARGS[@]}"
