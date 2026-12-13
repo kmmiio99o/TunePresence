@@ -20,13 +20,17 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
+import dev.zaveqo.tunepresence.integration.update.AppUpdateRelease
+import dev.zaveqo.tunepresence.integration.update.UpdateNotificationAction
 import dev.zaveqo.tunepresence.ui.components.CollapsingTitleAppBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatesScreen(
     onBack: () -> Unit,
-    onUpdateAvailabilityChanged: (String?) -> Unit,
+    onUpdateAvailabilityChanged: (AppUpdateRelease?) -> Unit,
+    notificationAction: UpdateNotificationAction?,
+    onNotificationActionHandled: (UpdateNotificationAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -66,7 +70,11 @@ fun UpdatesScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
-                    AppUpdateSection(onUpdateAvailabilityChanged)
+                    AppUpdateSection(
+                        onUpdateAvailabilityChanged,
+                        notificationAction,
+                        onNotificationActionHandled
+                    )
                 }
                 item {
                     CommitHistorySection()

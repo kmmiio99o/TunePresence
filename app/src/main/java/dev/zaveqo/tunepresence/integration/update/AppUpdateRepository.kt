@@ -1,6 +1,8 @@
 package dev.zaveqo.tunepresence.integration.update
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -79,7 +81,10 @@ class AppUpdateRepository(context: Context) {
         }
     }
 
-    fun downloadAndVerify(release: AppUpdateRelease): File {
+    fun downloadAndVerify(
+        release: AppUpdateRelease,
+        onProgress: (bytesDownloaded: Long, totalBytes: Long?) -> Unit = { _, _ -> }
+    ): File {
         if (
             release.versionCode <= 0 ||
             !isValidSha256(release.apkSha256) ||
@@ -107,15 +112,19 @@ class AppUpdateRepository(context: Context) {
             connection.inputStream.use { input ->
                 temporary.outputStream().use { output ->
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    var totalBytes = 0L
+                    var bytesDownloaded = 0L
                     while (true) {
                         val read = input.read(buffer)
                         if (read < 0) break
-                        totalBytes += read
-                        if (totalBytes > UpdateConfig.MAX_APK_BYTES) {
+                        bytesDownloaded += read
+                        if (bytesDownloaded > UpdateConfig.MAX_APK_BYTES) {
                             throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
                         }
                         output.write(buffer, 0, read)
+                        onProgress(
+                            bytesDownloaded,
+                            connection.contentLengthLong.takeIf { it > 0L }
+                        )
                     }
                 }
             }
@@ -125,6 +134,9 @@ class AppUpdateRepository(context: Context) {
                 throw AppUpdateException(UpdateFailure.CHECKSUM_MISMATCH)
             }
             UpdateApkVerifier.validate(appContext, temporary, release.versionCode)
+            if (destination.exists() && !destination.delete()) {
+                throw AppUpdateException(UpdateFailure.NETWORK)
+            }
             if (!temporary.renameTo(destination)) {
                 throw AppUpdateException(UpdateFailure.NETWORK)
             }
@@ -137,6 +149,57 @@ class AppUpdateRepository(context: Context) {
             connection?.disconnect()
             temporary.delete()
         }
+    }
+
+    fun verifiedCachedUpdate(release: AppUpdateRelease): File? {
+        if (
+            release.versionCode <= 0 ||
+            !isValidSha256(release.apkSha256) ||
+            !UpdateHttpClient.isTunePresenceAssetUrl(release.apkUrl)
+        ) {
+            throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+        }
+
+        try {
+            val cached = File(
+                File(appContext.cacheDir, UpdateConfig.UPDATE_CACHE_DIRECTORY),
+                "update-${release.versionCode}.apk"
+            )
+            if (!cached.isFile) return null
+            if (cached.length() > UpdateConfig.MAX_APK_BYTES) {
+                cached.delete()
+                throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+            }
+            val actualHash = cached.inputStream().use(::sha256Hex)
+            if (!matchesSha256(actualHash, release.apkSha256)) {
+                cached.delete()
+                throw AppUpdateException(UpdateFailure.CHECKSUM_MISMATCH)
+            }
+            UpdateApkVerifier.validate(appContext, cached, release.versionCode)
+            return cached
+        } catch (exception: AppUpdateException) {
+            throw exception
+        } catch (exception: IOException) {
+            throw AppUpdateException(UpdateFailure.NETWORK, exception)
+        }
+    }
+
+    fun isInstalledOrNewer(release: AppUpdateRelease): Boolean {
+        if (release.versionCode <= 0) {
+            throw AppUpdateException(UpdateFailure.INVALID_RELEASE)
+        }
+        val installed = try {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0)
+        } catch (exception: PackageManager.NameNotFoundException) {
+            throw AppUpdateException(UpdateFailure.INSTALLED_APK_UNAVAILABLE, exception)
+        }
+        @Suppress("DEPRECATION")
+        val installedVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            installed.longVersionCode
+        } else {
+            installed.versionCode.toLong()
+        }
+        return installedVersionCode >= release.versionCode
     }
 
     private fun installedApkSha256(): String {

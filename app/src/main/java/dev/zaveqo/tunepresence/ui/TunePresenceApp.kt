@@ -73,6 +73,7 @@ import dev.zaveqo.tunepresence.data.AppSettingsStore
 import dev.zaveqo.tunepresence.data.MediaPresenceStore
 import dev.zaveqo.tunepresence.data.MediaTransportStore
 import dev.zaveqo.tunepresence.integration.discord.DiscordPresencePublisher
+import dev.zaveqo.tunepresence.integration.update.UpdateNotificationAction
 import dev.zaveqo.tunepresence.service.NotificationAccess
 import dev.zaveqo.tunepresence.service.GlobalPresenceTileService
 import dev.zaveqo.tunepresence.ui.screens.about.AboutScreen
@@ -90,7 +91,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun TunePresenceApp() {
+fun TunePresenceApp(
+    updateNotificationAction: UpdateNotificationAction? = null,
+    onUpdateNotificationActionHandled: (UpdateNotificationAction) -> Unit = {}
+) {
     val context = LocalContext.current
     val media by MediaPresenceStore.media.collectAsState()
     val mediaControls by MediaTransportStore.actions.collectAsState()
@@ -103,7 +107,10 @@ fun TunePresenceApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showingAbout by remember { mutableStateOf(false) }
     var showingUpdates by remember { mutableStateOf(false) }
-    val updateAvailability = rememberUpdateAvailability()
+    val updateAvailability = rememberUpdateAvailability(settings.onboardingComplete)
+    var activeUpdateNotificationAction by remember {
+        mutableStateOf<UpdateNotificationAction?>(null)
+    }
     val aboutBackProgress = remember { Animatable(0f) }
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
     val reducedMotion = remember(context) { isSystemReducedMotionEnabled(context) }
@@ -112,6 +119,14 @@ fun TunePresenceApp() {
     }
     LaunchedEffect(reducedMotion) {
         launchRevealComplete = true
+    }
+    LaunchedEffect(updateNotificationAction, settings.onboardingComplete) {
+        if (updateNotificationAction != null && settings.onboardingComplete) {
+            activeUpdateNotificationAction = updateNotificationAction
+            selectedTab = 1
+            showingAbout = false
+            showingUpdates = true
+        }
     }
     val launchAlpha by animateFloatAsState(
         targetValue = if (launchRevealComplete) 1f else 0.84f,
@@ -312,7 +327,7 @@ fun TunePresenceApp() {
                                 onPresenceEnabledChange = DiscordPresencePublisher::setPresenceEnabled,
                                 onOpenAbout = ::openAbout,
                                 onOpenUpdates = ::openUpdates,
-                                updateVersionName = updateAvailability.versionName,
+                                updateVersionName = updateAvailability.release?.versionName,
                                 onManageNotificationAccess = {
                                     context.startActivity(
                                         Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
@@ -337,6 +352,13 @@ fun TunePresenceApp() {
                                 UpdatesScreen(
                                     onBack = ::closeSettingsSubpage,
                                     onUpdateAvailabilityChanged = updateAvailability.onChecked,
+                                    notificationAction = activeUpdateNotificationAction,
+                                    onNotificationActionHandled = { handled ->
+                                        if (activeUpdateNotificationAction == handled) {
+                                            activeUpdateNotificationAction = null
+                                            onUpdateNotificationActionHandled(handled)
+                                        }
+                                    },
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {
@@ -356,7 +378,7 @@ fun TunePresenceApp() {
                 AppBottomBar(
                     visible = !showingAbout && !showingUpdates,
                     selectedTab = selectedTab,
-                    updateAvailable = updateAvailability.versionName != null,
+                    updateAvailable = updateAvailability.release != null,
                     reducedMotion = reducedMotion,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onSelectTab = { tab ->
