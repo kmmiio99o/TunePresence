@@ -1,6 +1,7 @@
 package dev.zaveqo.tunepresence.ui.screens.update
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,7 @@ import dev.zaveqo.tunepresence.integration.github.GitHubCommitDetails
 import dev.zaveqo.tunepresence.integration.github.GitHubCommitRepository
 import dev.zaveqo.tunepresence.integration.github.GitHubHistoryException
 import dev.zaveqo.tunepresence.integration.github.GitHubHistoryFailure
+import dev.zaveqo.tunepresence.ui.components.rememberPressMorphButtonShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -63,6 +65,7 @@ internal fun CommitDetailsSheet(
     var state by remember(commit.sha) {
         mutableStateOf(CommitDetailsUiState(isLoading = true))
     }
+    val buttonInteractionSource = remember { MutableInteractionSource() }
 
     LaunchedEffect(commit.sha, retryRequest) {
         state = state.copy(isLoading = true, failure = null)
@@ -191,7 +194,11 @@ internal fun CommitDetailsSheet(
                         }
                     }
                     item(key = "open-github") {
-                        TextButton(onClick = { uriHandler.openUri(commit.htmlUrl) }) {
+                        TextButton(
+                            onClick = { uriHandler.openUri(commit.htmlUrl) },
+                            shape = rememberPressMorphButtonShape(buttonInteractionSource),
+                            interactionSource = buttonInteractionSource
+                        ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                 contentDescription = null,
@@ -239,6 +246,7 @@ private fun CommitDetailsError(
     failure: GitHubHistoryFailure,
     onRetry: () -> Unit
 ) {
+    val buttonInteractionSource = remember { MutableInteractionSource() }
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -251,7 +259,11 @@ private fun CommitDetailsError(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(stringResource(failure.messageResource()))
-            TextButton(onClick = onRetry) {
+            TextButton(
+                onClick = onRetry,
+                shape = rememberPressMorphButtonShape(buttonInteractionSource),
+                interactionSource = buttonInteractionSource
+            ) {
                 Text(stringResource(R.string.update_history_retry))
             }
         }

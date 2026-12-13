@@ -51,13 +51,20 @@ object AppUpdateNotifications {
     private var lastProgressPercent = -1
     private var lastProgressAt = 0L
 
-    fun canPostNotifications(context: Context): Boolean =
-        NotificationManagerCompat.from(context).areNotificationsEnabled() &&
-            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(
+    fun canPostNotifications(context: Context): Boolean {
+        val permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED)
+            ) == PackageManager.PERMISSION_GRANTED
+        val channelEnabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            context.getSystemService(NotificationManager::class.java)
+                .getNotificationChannel(CHANNEL_ID)
+                ?.importance != NotificationManager.IMPORTANCE_NONE
+        return permissionGranted &&
+            channelEnabled &&
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
 
     fun shouldRequestNotificationPermission(context: Context): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

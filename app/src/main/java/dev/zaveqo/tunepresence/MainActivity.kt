@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,10 +18,13 @@ import dev.zaveqo.tunepresence.ui.theme.TunePresenceTheme
 
 class MainActivity : ComponentActivity() {
     private var updateNotificationAction by mutableStateOf<UpdateNotificationAction?>(null)
+    private var showLaunchReveal by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         updateNotificationAction = AppUpdateNotifications.parseAction(this, intent)
+        showLaunchReveal = savedInstanceState == null && updateNotificationAction == null
         enableEdgeToEdge()
         AppSettingsStore.initialize(this)
         DiscordPresencePublisher.initialize(this, this)
@@ -29,6 +33,8 @@ class MainActivity : ComponentActivity() {
             TunePresenceTheme {
                 TunePresenceApp(
                     updateNotificationAction = updateNotificationAction,
+                    showLaunchReveal = showLaunchReveal,
+                    onLaunchRevealFinished = { showLaunchReveal = false },
                     onUpdateNotificationActionHandled = { handled ->
                         if (updateNotificationAction == handled) {
                             updateNotificationAction = null
@@ -43,5 +49,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         updateNotificationAction = AppUpdateNotifications.parseAction(this, intent)
+        showLaunchReveal = false
     }
 }

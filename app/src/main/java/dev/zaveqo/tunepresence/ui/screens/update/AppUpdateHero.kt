@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Info
@@ -17,8 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -28,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.integration.update.AppUpdateRelease
 import dev.zaveqo.tunepresence.ui.components.RotatingCookieIcon
+import dev.zaveqo.tunepresence.ui.components.rememberPressMorphButtonShape
 
 @Composable
 internal fun AppUpdateHero(
@@ -37,6 +42,8 @@ internal fun AppUpdateHero(
     onDownload: (AppUpdateRelease) -> Unit,
     onReleaseNotes: (String) -> Unit
 ) {
+    val downloadInteractionSource = remember { MutableInteractionSource() }
+    val releaseNotesInteractionSource = remember { MutableInteractionSource() }
     val scheme = MaterialTheme.colorScheme
     val colors = when (state) {
         is UpdateUiState.Available -> UpdateHeroColors(
@@ -122,23 +129,37 @@ internal fun AppUpdateHero(
                 )
             }
             if (state is UpdateUiState.Available) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Button(
                         onClick = { onDownload(state.release) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 56.dp)
+                            .heightIn(min = 56.dp),
+                        shape = rememberPressMorphButtonShape(
+                            interactionSource = downloadInteractionSource,
+                            restingCornerRadius = 32.dp
+                        ),
+                        interactionSource = downloadInteractionSource
                     ) {
                         Text(
                             text = stringResource(R.string.about_update_download),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    TextButton(
+                    OutlinedButton(
                         onClick = { onReleaseNotes(state.release.releaseUrl) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 56.dp)
+                            .heightIn(min = 56.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = colors.content
+                        ),
+                        border = BorderStroke(1.dp, colors.content.copy(alpha = 0.6f)),
+                        shape = rememberPressMorphButtonShape(
+                            interactionSource = releaseNotesInteractionSource,
+                            restingCornerRadius = 32.dp
+                        ),
+                        interactionSource = releaseNotesInteractionSource
                     ) {
                         Text(
                             text = stringResource(R.string.about_update_release_notes),

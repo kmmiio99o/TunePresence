@@ -39,7 +39,7 @@ fun AboutScreen(
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val reducedMotion = rememberSystemReducedMotionEnabled()
     var showNotices by remember { mutableStateOf(false) }
 
@@ -55,7 +55,8 @@ fun AboutScreen(
                 navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
                 navigationContentDescription = stringResource(R.string.about_back),
                 navigationIconInCircle = true,
-                onNavigationClick = onBack
+                onNavigationClick = onBack,
+                compact = true
             )
         }
     ) { contentPadding ->

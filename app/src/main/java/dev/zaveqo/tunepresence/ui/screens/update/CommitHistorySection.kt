@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -14,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
+import dev.zaveqo.tunepresence.ui.components.rememberPressMorphButtonShape
 import dev.zaveqo.tunepresence.integration.github.GitHubCommit
 import dev.zaveqo.tunepresence.integration.github.GitHubCommitRepository
 import dev.zaveqo.tunepresence.integration.github.GitHubHistoryException
@@ -51,6 +54,7 @@ internal fun CommitHistorySection() {
     var state by remember { mutableStateOf(CommitHistoryUiState()) }
     var refreshRequest by remember { mutableIntStateOf(0) }
     var selectedCommit by remember { mutableStateOf<GitHubCommit?>(null) }
+    val buttonInteractionSource = remember { MutableInteractionSource() }
 
     LaunchedEffect(refreshRequest) {
         val isRefreshing = state.commits.isNotEmpty()
@@ -137,7 +141,8 @@ internal fun CommitHistorySection() {
             } else {
                 IconButton(
                     onClick = { refreshRequest++ },
-                    enabled = !state.isLoadingInitial && !state.isLoadingMore
+                    enabled = !state.isLoadingInitial && !state.isLoadingMore,
+                    shapes = IconButtonDefaults.shapes()
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
@@ -208,7 +213,9 @@ internal fun CommitHistorySection() {
                     Button(
                         onClick = loadMore,
                         enabled = !state.isLoadingMore && !state.isRefreshing,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = rememberPressMorphButtonShape(buttonInteractionSource),
+                        interactionSource = buttonInteractionSource
                     ) {
                         if (state.isLoadingMore) {
                             CircularProgressIndicator(
@@ -258,6 +265,7 @@ private fun HistoryErrorCard(
     failure: GitHubHistoryFailure,
     onRetry: () -> Unit
 ) {
+    val buttonInteractionSource = remember { MutableInteractionSource() }
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -273,7 +281,11 @@ private fun HistoryErrorCard(
                 text = stringResource(failure.messageResource()),
                 style = MaterialTheme.typography.bodyMedium
             )
-            TextButton(onClick = onRetry) {
+            TextButton(
+                onClick = onRetry,
+                shape = rememberPressMorphButtonShape(buttonInteractionSource),
+                interactionSource = buttonInteractionSource
+            ) {
                 Text(stringResource(R.string.update_history_retry))
             }
         }

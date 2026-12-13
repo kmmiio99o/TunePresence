@@ -76,6 +76,9 @@ Installation always requires user confirmation.
   publishes activity.
 - Android notification access must be granted from TunePresence's **Allow media
   access** action.
+- Android 13+ notification permission is optional and is used only for update
+  alerts. Install-from-this-source access is requested only when you choose to
+  install a downloaded update.
 - The SDK's `License-Notices.txt` is included at
   `app/src/main/assets/licenses/discord-social-sdk.txt`.
 

@@ -9,17 +9,13 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -30,11 +26,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
+import dev.zaveqo.tunepresence.ui.components.rememberPressMorphButtonShape
 
 @Composable
 internal fun OnboardingNavigation(
@@ -46,6 +44,7 @@ internal fun OnboardingNavigation(
     onNext: () -> Unit,
     onComplete: () -> Unit
 ) {
+    val buttonInteractionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -77,16 +76,11 @@ internal fun OnboardingNavigation(
             modifier = Modifier
                 .weight(1f)
                 .height(60.dp),
-            shape = RoundedCornerShape(
-                animateDpAsState(
-                    targetValue = if (currentPage == LAST_ONBOARDING_PAGE) 32.dp else 24.dp,
-                    animationSpec = if (reducedMotion) snap() else spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    ),
-                    label = "onboarding-primary-button-shape"
-                ).value
-            )
+            shape = rememberPressMorphButtonShape(
+                interactionSource = buttonInteractionSource,
+                restingCornerRadius = 32.dp
+            ),
+            interactionSource = buttonInteractionSource
         ) {
             val isFinalPage = currentPage == LAST_ONBOARDING_PAGE
             if (reducedMotion) {
@@ -111,10 +105,15 @@ internal fun OnboardingNavigation(
 
 @Composable
 private fun OnboardingBackButton(onClick: () -> Unit) {
+    val buttonInteractionSource = remember { MutableInteractionSource() }
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.size(60.dp),
-        shape = MaterialTheme.shapes.large,
+        shape = rememberPressMorphButtonShape(
+            interactionSource = buttonInteractionSource,
+            restingCornerRadius = 28.dp
+        ),
+        interactionSource = buttonInteractionSource,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
     ) {
         Icon(
@@ -148,4 +147,4 @@ private fun OnboardingPrimaryActionContent(isFinalPage: Boolean) {
     }
 }
 
-private const val LAST_ONBOARDING_PAGE = 3
+private const val LAST_ONBOARDING_PAGE = 4

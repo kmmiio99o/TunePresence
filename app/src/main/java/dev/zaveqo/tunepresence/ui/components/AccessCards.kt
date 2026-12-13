@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Check
@@ -13,10 +14,12 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,6 +34,7 @@ fun AccessCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val buttonInteractionSource = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -61,7 +65,11 @@ fun AccessCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Button(onClick = onClick) {
+            Button(
+                onClick = onClick,
+                shape = rememberPressMorphButtonShape(buttonInteractionSource),
+                interactionSource = buttonInteractionSource
+            ) {
                 Text(
                     stringResource(
                         if (enabled) R.string.settings_open_access else R.string.access_allow
@@ -101,7 +109,10 @@ fun BatteryOptimizationCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                IconButton(onClick = onClick) {
+                IconButton(
+                    onClick = onClick,
+                    shapes = IconButtonDefaults.shapes()
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Settings,
                         contentDescription = stringResource(R.string.onboarding_open_battery_settings)
@@ -109,6 +120,7 @@ fun BatteryOptimizationCard(
                 }
             }
         } else {
+            val buttonInteractionSource = remember { MutableInteractionSource() }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -138,7 +150,9 @@ fun BatteryOptimizationCard(
                 }
                 Button(
                     onClick = onClick,
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End),
+                    shape = rememberPressMorphButtonShape(buttonInteractionSource),
+                    interactionSource = buttonInteractionSource
                 ) {
                     Text(stringResource(R.string.onboarding_open_battery_settings))
                 }

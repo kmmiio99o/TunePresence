@@ -46,23 +46,26 @@ import kotlinx.coroutines.launch
 @Composable
 fun OnboardingScreen(
     notificationAccessEnabled: Boolean,
+    updateNotificationsEnabled: Boolean,
     discordAuthorized: Boolean,
     discordAuthorizing: Boolean,
     discordErrorMessage: String?,
     batteryOptimizationDisabled: Boolean,
     isHuaweiDevice: Boolean,
     onOpenNotificationAccess: () -> Unit,
+    onManageUpdateNotifications: () -> Unit,
     onAuthorizeDiscord: () -> Unit,
     onOpenHuaweiSettings: () -> Unit,
     onOpenBatterySettings: () -> Unit,
     onComplete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    brandMarkModifier: Modifier = Modifier
 ) {
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    val pagerState = rememberPagerState(pageCount = { 5 })
     val scope = rememberCoroutineScope()
     val reducedMotion = rememberSystemReducedMotionEnabled()
     val progress = animateFloatAsState(
-        targetValue = (pagerState.currentPage + 1) / 4f,
+        targetValue = (pagerState.currentPage + 1) / 5f,
         animationSpec = if (reducedMotion) snap() else spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = Spring.StiffnessMediumLow
@@ -111,7 +114,11 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconBubble(icon = Icons.Rounded.GraphicEq, selected = true)
+                IconBubble(
+                    icon = Icons.Rounded.GraphicEq,
+                    selected = true,
+                    modifier = brandMarkModifier
+                )
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -154,12 +161,14 @@ fun OnboardingScreen(
                     isCurrentPage = pagerState.currentPage == page,
                     reducedMotion = reducedMotion,
                     notificationAccessEnabled = notificationAccessEnabled,
+                    updateNotificationsEnabled = updateNotificationsEnabled,
                     discordAuthorized = discordAuthorized,
                     discordAuthorizing = discordAuthorizing,
                     discordErrorMessage = discordErrorMessage,
                     batteryOptimizationDisabled = batteryOptimizationDisabled,
                     isHuaweiDevice = isHuaweiDevice,
                     onOpenNotificationAccess = onOpenNotificationAccess,
+                    onManageUpdateNotifications = onManageUpdateNotifications,
                     onAuthorizeDiscord = onAuthorizeDiscord,
                     onOpenHuaweiSettings = onOpenHuaweiSettings,
                     onOpenBatterySettings = onOpenBatterySettings

@@ -33,7 +33,7 @@ fun UpdatesScreen(
     onNotificationActionHandled: (UpdateNotificationAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
         modifier = modifier
@@ -47,7 +47,8 @@ fun UpdatesScreen(
                 navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
                 navigationContentDescription = stringResource(R.string.about_back),
                 navigationIconInCircle = true,
-                onNavigationClick = onBack
+                onNavigationClick = onBack,
+                compact = true
             )
         }
     ) { contentPadding ->

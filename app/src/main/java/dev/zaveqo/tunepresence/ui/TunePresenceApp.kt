@@ -1,5 +1,6 @@
 package dev.zaveqo.tunepresence.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
@@ -7,12 +8,20 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -21,7 +30,6 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +85,7 @@ import dev.zaveqo.tunepresence.data.AppSettingsStore
 import dev.zaveqo.tunepresence.data.MediaPresenceStore
 import dev.zaveqo.tunepresence.data.MediaTransportStore
 import dev.zaveqo.tunepresence.integration.discord.DiscordPresencePublisher
+import dev.zaveqo.tunepresence.integration.update.AppUpdateNotifications
 import dev.zaveqo.tunepresence.integration.update.UpdateNotificationAction
 import dev.zaveqo.tunepresence.service.NotificationAccess
 import dev.zaveqo.tunepresence.service.GlobalPresenceTileService
@@ -87,6 +96,7 @@ import dev.zaveqo.tunepresence.ui.screens.onboarding.OnboardingScreen
 import dev.zaveqo.tunepresence.ui.screens.settings.SettingsScreen
 import dev.zaveqo.tunepresence.ui.screens.update.UpdatesScreen
 import dev.zaveqo.tunepresence.ui.screens.update.rememberUpdateAvailability
+import dev.zaveqo.tunepresence.ui.components.LaunchRevealOverlay
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -95,8 +105,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
+@OptIn(ExperimentalSharedTransitionApi::class)
 fun TunePresenceApp(
     updateNotificationAction: UpdateNotificationAction? = null,
+    showLaunchReveal: Boolean = false,
+    onLaunchRevealFinished: () -> Unit = {},
     onUpdateNotificationActionHandled: (UpdateNotificationAction) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -105,6 +118,14 @@ fun TunePresenceApp(
     val settings by AppSettingsStore.settings.collectAsState()
     val discordStatus by DiscordPresencePublisher.status.collectAsState()
     var notificationAccess by remember { mutableStateOf(NotificationAccess.isEnabled(context)) }
+    var updateNotificationsEnabled by remember {
+        mutableStateOf(AppUpdateNotifications.canPostNotifications(context))
+    }
+    val updateNotificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        updateNotificationsEnabled = AppUpdateNotifications.canPostNotifications(context)
+    }
     var batteryOptimizationDisabled by remember {
         mutableStateOf(isBatteryOptimizationDisabled(context))
     }
@@ -118,35 +139,21 @@ fun TunePresenceApp(
     val aboutBackProgress = remember { Animatable(0f) }
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
     val reducedMotion = rememberSystemReducedMotionEnabled()
-    var launchRevealComplete by remember(reducedMotion) {
-        mutableStateOf(reducedMotion)
-    }
-    LaunchedEffect(reducedMotion) {
-        launchRevealComplete = true
-    }
     LaunchedEffect(updateNotificationAction, settings.onboardingComplete) {
         if (updateNotificationAction != null && settings.onboardingComplete) {
             activeUpdateNotificationAction = updateNotificationAction
             selectedTab = 1
             showingAbout = false
+            aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
             showingUpdates = true
+            if (!reducedMotion) {
+                aboutBackProgress.animateTo(
+                    0f,
+                    tween(250, easing = LinearOutSlowInEasing)
+                )
+            }
         }
     }
-    val launchAlpha by animateFloatAsState(
-        targetValue = if (launchRevealComplete) 1f else 0.84f,
-        animationSpec = tween(420, easing = LinearOutSlowInEasing),
-        label = "launch-reveal-alpha"
-    )
-    val launchScale by animateFloatAsState(
-        targetValue = if (launchRevealComplete) 1f else 0.98f,
-        animationSpec = tween(420, easing = LinearOutSlowInEasing),
-        label = "launch-reveal-scale"
-    )
-    val launchOffset by animateFloatAsState(
-        targetValue = if (launchRevealComplete) 0f else 8f,
-        animationSpec = tween(420, easing = LinearOutSlowInEasing),
-        label = "launch-reveal-offset"
-    )
     val lifecycleOwner = LocalLifecycleOwner.current
     val isHuaweiDevice = remember {
         Build.MANUFACTURER.lowercase(Locale.ROOT) in setOf("huawei", "honor")
@@ -156,6 +163,7 @@ fun TunePresenceApp(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 notificationAccess = NotificationAccess.isEnabled(context)
+                updateNotificationsEnabled = AppUpdateNotifications.canPostNotifications(context)
                 batteryOptimizationDisabled = isBatteryOptimizationDisabled(context)
             }
         }
@@ -203,17 +211,29 @@ fun TunePresenceApp(
 
     fun openAbout() {
         coroutineScope.launch {
-            aboutBackProgress.snapTo(0f)
+            aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
             showingUpdates = false
             showingAbout = true
+            if (!reducedMotion) {
+                aboutBackProgress.animateTo(
+                    0f,
+                    tween(250, easing = LinearOutSlowInEasing)
+                )
+            }
         }
     }
 
     fun openUpdates() {
         coroutineScope.launch {
-            aboutBackProgress.snapTo(0f)
+            aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
             showingAbout = false
             showingUpdates = true
+            if (!reducedMotion) {
+                aboutBackProgress.animateTo(
+                    0f,
+                    tween(250, easing = LinearOutSlowInEasing)
+                )
+            }
         }
     }
 
@@ -267,152 +287,212 @@ fun TunePresenceApp(
         }
     }
 
+    fun manageUpdateNotifications() {
+        val runtimePermissionMissing =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+        if (runtimePermissionMissing) {
+            updateNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openNotificationSettings(context)
+        }
+    }
+
+    LaunchedEffect(showLaunchReveal, reducedMotion) {
+        if (showLaunchReveal && reducedMotion) onLaunchRevealFinished()
+    }
+
     Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                alpha = launchAlpha
-                scaleX = launchScale
-                scaleY = launchScale
-                translationY = launchOffset * density
-            },
+        modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
-        if (!settings.onboardingComplete) {
-            OnboardingScreen(
-                notificationAccessEnabled = notificationAccess,
-                discordAuthorized = discordStatus.authorized,
-                discordAuthorizing = discordStatus.authorizing,
-                discordErrorMessage = discordStatus.errorMessage,
-                batteryOptimizationDisabled = batteryOptimizationDisabled,
-                isHuaweiDevice = isHuaweiDevice,
-                onOpenNotificationAccess = {
-                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        SharedTransitionLayout {
+            AnimatedContent(
+                targetState = settings.onboardingComplete,
+                transitionSpec = {
+                    if (reducedMotion) {
+                        fadeIn(tween(100)) togetherWith fadeOut(tween(100))
+                    } else {
+                        (fadeIn(tween(260, easing = LinearOutSlowInEasing)) +
+                            scaleIn(
+                                initialScale = 0.96f,
+                                animationSpec = tween(300, easing = LinearOutSlowInEasing)
+                            )) togetherWith
+                            (fadeOut(tween(180, easing = FastOutLinearInEasing)) +
+                                scaleOut(
+                                    targetScale = 0.98f,
+                                    animationSpec = tween(180, easing = FastOutLinearInEasing)
+                                ))
+                    }
                 },
-                onAuthorizeDiscord = DiscordPresencePublisher::authorize,
-                onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
-                onOpenBatterySettings = ::openBatterySettings,
-                onComplete = AppSettingsStore::completeOnboarding,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-            ) {
-                AnimatedContent(
-                    targetState = selectedTab,
-                    transitionSpec = {
-                        if (reducedMotion) {
-                            fadeIn(tween(100)) togetherWith fadeOut(tween(100))
-                        } else {
-                            val direction = if (targetState > initialState) 1 else -1
-                            (fadeIn(tween(250, easing = LinearOutSlowInEasing)) +
-                                slideInHorizontally(
-                                    animationSpec = tween(250, easing = LinearOutSlowInEasing),
-                                    initialOffsetX = { it / 16 * direction }
-                                )) togetherWith
-                                (fadeOut(tween(200, easing = FastOutLinearInEasing)) +
-                                    slideOutHorizontally(
-                                        animationSpec = tween(200, easing = FastOutLinearInEasing),
-                                        targetOffsetX = { -it / 16 * direction }
-                                    ))
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    label = "main-page-transition"
-                ) { tab ->
-                    when (tab) {
-                        0 -> {
-                            HomeScreen(
-                                media = media,
-                                mediaControls = mediaControls,
-                                batteryOptimizationDisabled = batteryOptimizationDisabled,
-                                onManageBatteryOptimization = ::openBatterySettings,
-                                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                label = "onboarding-home-transition"
+            ) { onboardingComplete ->
+                val brandMarkModifier = if (reducedMotion) {
+                    Modifier
+                } else {
+                    Modifier.sharedElement(
+                        sharedContentState = rememberSharedContentState("tune-presence-mark"),
+                        animatedVisibilityScope = this@AnimatedContent
+                    )
+                }
+
+                if (!onboardingComplete) {
+                    OnboardingScreen(
+                        notificationAccessEnabled = notificationAccess,
+                        discordAuthorized = discordStatus.authorized,
+                        discordAuthorizing = discordStatus.authorizing,
+                        discordErrorMessage = discordStatus.errorMessage,
+                        updateNotificationsEnabled = updateNotificationsEnabled,
+                        batteryOptimizationDisabled = batteryOptimizationDisabled,
+                        isHuaweiDevice = isHuaweiDevice,
+                        onOpenNotificationAccess = {
+                            context.startActivity(
+                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                             )
-                        }
-                        1 -> {
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                SettingsScreen(
-                                    settings = settings,
-                                    discordStatus = discordStatus,
-                                    notificationAccessEnabled = notificationAccess,
+                        },
+                        onManageUpdateNotifications = ::manageUpdateNotifications,
+                        onAuthorizeDiscord = DiscordPresencePublisher::authorize,
+                        onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
+                        onOpenBatterySettings = ::openBatterySettings,
+                        onComplete = AppSettingsStore::completeOnboarding,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .windowInsetsPadding(WindowInsets.navigationBars),
+                        brandMarkModifier = brandMarkModifier
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                    ) {
+                        AnimatedContent(
+                            targetState = selectedTab,
+                            transitionSpec = {
+                                if (reducedMotion) {
+                                    fadeIn(tween(100)) togetherWith fadeOut(tween(100))
+                                } else {
+                                    val direction = if (targetState > initialState) 1 else -1
+                                    (fadeIn(tween(250, easing = LinearOutSlowInEasing)) +
+                                        slideInHorizontally(
+                                            animationSpec = tween(
+                                                250,
+                                                easing = LinearOutSlowInEasing
+                                            ),
+                                            initialOffsetX = { it / 16 * direction }
+                                        )) togetherWith
+                                        (fadeOut(tween(200, easing = FastOutLinearInEasing)) +
+                                            slideOutHorizontally(
+                                                animationSpec = tween(
+                                                    200,
+                                                    easing = FastOutLinearInEasing
+                                                ),
+                                                targetOffsetX = { -it / 16 * direction }
+                                            ))
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                            label = "main-page-transition"
+                        ) { tab ->
+                            when (tab) {
+                                0 -> HomeScreen(
+                                    media = media,
+                                    mediaControls = mediaControls,
                                     batteryOptimizationDisabled = batteryOptimizationDisabled,
-                                    isHuaweiDevice = isHuaweiDevice,
-                                    onActivityNameSave = AppSettingsStore::setActivityName,
-                                    onActivityNameModeChange = AppSettingsStore::setActivityNameMode,
-                                    onDiscordClientChange = DiscordPresencePublisher::setDiscordClientPackage,
-                                    onAuthorizeDiscord = DiscordPresencePublisher::authorize,
-                                    onPausedActivityChange = AppSettingsStore::setShowPausedActivity,
-                                    onPresenceEnabledChange = DiscordPresencePublisher::setPresenceEnabled,
-                                    onOpenAbout = ::openAbout,
-                                    onOpenUpdates = ::openUpdates,
-                                    updateVersionName = updateAvailability.release?.versionName,
-                                    onManageNotificationAccess = {
-                                        context.startActivity(
-                                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                        )
-                                    },
-                                    onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
-                                    onOpenBatterySettings = ::openBatterySettings,
+                                    onManageBatteryOptimization = ::openBatterySettings,
                                     modifier = Modifier.fillMaxSize()
                                 )
-                                if (showingAbout) {
-                                    AboutScreen(
-                                        onBack = ::closeSettingsSubpage,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .graphicsLayer {
-                                                translationX =
-                                                    size.width * aboutBackProgress.value
-                                            }
-                                    )
+                                1 -> {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        SettingsScreen(
+                                            settings = settings,
+                                            discordStatus = discordStatus,
+                                            notificationAccessEnabled = notificationAccess,
+                                            batteryOptimizationDisabled = batteryOptimizationDisabled,
+                                            isHuaweiDevice = isHuaweiDevice,
+                                            onActivityNameSave = AppSettingsStore::setActivityName,
+                                            onActivityNameModeChange = AppSettingsStore::setActivityNameMode,
+                                            onDiscordClientChange = DiscordPresencePublisher::setDiscordClientPackage,
+                                            onAuthorizeDiscord = DiscordPresencePublisher::authorize,
+                                            onPausedActivityChange = AppSettingsStore::setShowPausedActivity,
+                                            onPresenceEnabledChange = DiscordPresencePublisher::setPresenceEnabled,
+                                            onOpenAbout = ::openAbout,
+                                            onOpenUpdates = ::openUpdates,
+                                            updateVersionName = updateAvailability.release?.versionName,
+                                            onManageNotificationAccess = {
+                                                context.startActivity(
+                                                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                                )
+                                            },
+                                            onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
+                                            onOpenBatterySettings = ::openBatterySettings,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        if (showingAbout) {
+                                            AboutScreen(
+                                                onBack = ::closeSettingsSubpage,
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .graphicsLayer {
+                                                        translationX =
+                                                            size.width * aboutBackProgress.value
+                                                    }
+                                            )
+                                        }
+                                        if (showingUpdates) {
+                                            UpdatesScreen(
+                                                onBack = ::closeSettingsSubpage,
+                                                onUpdateAvailabilityChanged =
+                                                    updateAvailability.onChecked,
+                                                notificationAction = activeUpdateNotificationAction,
+                                                onNotificationActionHandled = { handled ->
+                                                    if (activeUpdateNotificationAction == handled) {
+                                                        activeUpdateNotificationAction = null
+                                                        onUpdateNotificationActionHandled(handled)
+                                                    }
+                                                },
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .graphicsLayer {
+                                                        translationX =
+                                                            size.width * aboutBackProgress.value
+                                                    }
+                                            )
+                                        }
+                                    }
                                 }
-                                if (showingUpdates) {
-                                    UpdatesScreen(
-                                        onBack = ::closeSettingsSubpage,
-                                        onUpdateAvailabilityChanged = updateAvailability.onChecked,
-                                        notificationAction = activeUpdateNotificationAction,
-                                        onNotificationActionHandled = { handled ->
-                                            if (activeUpdateNotificationAction == handled) {
-                                                activeUpdateNotificationAction = null
-                                                onUpdateNotificationActionHandled(handled)
-                                            }
-                                        },
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .graphicsLayer {
-                                                translationX =
-                                                    size.width * aboutBackProgress.value
-                                            }
-                                    )
-                                }
+                                else -> ExcludedAppsScreen(
+                                    excludedPackages = settings.excludedPackages,
+                                    onPackageExcludedChange = AppSettingsStore::setPackageExcluded,
+                                    modifier = Modifier.fillMaxSize()
+                                )
                             }
                         }
-                        else -> ExcludedAppsScreen(
-                            excludedPackages = settings.excludedPackages,
-                            onPackageExcludedChange = AppSettingsStore::setPackageExcluded,
-                            modifier = Modifier.fillMaxSize()
+                        AppBottomBar(
+                            visible = !showingAbout && !showingUpdates,
+                            selectedTab = selectedTab,
+                            updateAvailable = updateAvailability.release != null,
+                            reducedMotion = reducedMotion,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            onSelectTab = { tab ->
+                                selectedTab = tab
+                                showingAbout = false
+                                showingUpdates = false
+                            }
                         )
                     }
                 }
-                AppBottomBar(
-                    visible = !showingAbout && !showingUpdates,
-                    selectedTab = selectedTab,
-                    updateAvailable = updateAvailability.release != null,
-                    reducedMotion = reducedMotion,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    onSelectTab = { tab ->
-                        selectedTab = tab
-                        showingAbout = false
-                        showingUpdates = false
-                    }
+            }
+            if (showLaunchReveal && !reducedMotion) {
+                LaunchRevealOverlay(
+                    onFinished = onLaunchRevealFinished,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -426,6 +506,23 @@ private fun openAppSettings(context: android.content.Context) {
             Uri.fromParts("package", context.packageName, null)
         )
     )
+}
+
+private fun openNotificationSettings(context: android.content.Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", context.packageName, null)
+        )
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        openAppSettings(context)
+    }
 }
 
 private fun isBatteryOptimizationDisabled(context: android.content.Context): Boolean =

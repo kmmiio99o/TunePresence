@@ -1,6 +1,7 @@
 package dev.zaveqo.tunepresence.ui.screens.settings
 
 import android.util.Log
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,6 +68,7 @@ import dev.zaveqo.tunepresence.integration.discord.DiscordAccountProfileReposito
 import dev.zaveqo.tunepresence.integration.discord.DiscordAuthTokenStore
 import dev.zaveqo.tunepresence.ui.components.CollapsingTitleAppBar
 import dev.zaveqo.tunepresence.ui.components.IconBubble
+import dev.zaveqo.tunepresence.ui.components.rememberPressMorphButtonShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -98,6 +100,8 @@ fun SettingsScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val saveButtonInteractionSource = remember { MutableInteractionSource() }
+    val cancelButtonInteractionSource = remember { MutableInteractionSource() }
     var showActivityNameDialog by rememberSaveable { mutableStateOf(false) }
     var showActivityNameModeSheet by rememberSaveable { mutableStateOf(false) }
     var showDiscordClientSheet by rememberSaveable { mutableStateOf(false) }
@@ -570,13 +574,19 @@ fun SettingsScreen(
                         showActivityNameDialog = false
                         scope.launch { snackbarHostState.showSnackbar(savedMessage) }
                     },
-                    enabled = activityNameDraft.isNotBlank()
+                    enabled = activityNameDraft.isNotBlank(),
+                    shape = rememberPressMorphButtonShape(saveButtonInteractionSource),
+                    interactionSource = saveButtonInteractionSource
                 ) {
                     Text(stringResource(R.string.settings_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showActivityNameDialog = false }) {
+                TextButton(
+                    onClick = { showActivityNameDialog = false },
+                    shape = rememberPressMorphButtonShape(cancelButtonInteractionSource),
+                    interactionSource = cancelButtonInteractionSource
+                ) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },

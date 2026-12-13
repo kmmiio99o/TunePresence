@@ -191,6 +191,10 @@ sessions. When Rich Presence is enabled, supported track metadata and playback
 state are sent to Discord. You can exclude individual media apps, turn off
 paused activity, or disable Rich Presence in Settings.
 
+Notification access is required for song detection. Update notifications are
+optional and only provide alerts when an app update is ready; installation
+access is requested by Android only after you choose to install an update.
+
 Android battery settings may affect background reliability. If updates do not
 arrive while TunePresence is in the background, check your device’s battery
 settings for the app.

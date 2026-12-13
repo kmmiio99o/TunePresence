@@ -1,6 +1,7 @@
 package dev.zaveqo.tunepresence.service
 
 import android.content.Context
+import android.content.ComponentName
 import android.provider.Settings
 
 object NotificationAccess {
@@ -9,8 +10,9 @@ object NotificationAccess {
             context.contentResolver,
             "enabled_notification_listeners"
         ).orEmpty()
-        return enabledListeners.split(':').any {
-            it.contains(context.packageName)
-        }
+        val listener = ComponentName(context, MusicNotificationListener::class.java)
+        return enabledListeners.split(':')
+            .mapNotNull(ComponentName::unflattenFromString)
+            .any { it == listener }
     }
 }
