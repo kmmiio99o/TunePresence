@@ -308,7 +308,6 @@ void runClient(
         if (ready && !connectionDesired.load()) {
             clientReady.store(false);
             client->ClearRichPresence();
-            client->Disconnect();
         } else {
             clientReady.store(ready);
         }
@@ -580,14 +579,18 @@ Java_dev_zaveqo_tunepresence_integration_discord_DiscordSdkBridge_nativeClearPre
     JNIEnv*,
     jobject
 ) {
-    connectionDesired.store(false);
-    connectionStateChanged.store(true);
+    const bool wasDesired = connectionDesired.exchange(false);
+    if (wasDesired) {
+        connectionStateChanged.store(true);
+    }
     {
         std::lock_guard<std::mutex> lock(queueMutex);
         workQueue.clear();
     }
-    __android_log_print(ANDROID_LOG_INFO, kLogTag, "Listening activity stopped; disconnect requested");
-    queueCondition.notify_one();
+    if (wasDesired) {
+        __android_log_print(ANDROID_LOG_INFO, kLogTag, "Listening activity stopped; disconnect requested");
+        queueCondition.notify_one();
+    }
 }
 
 extern "C" JNIEXPORT void JNICALL

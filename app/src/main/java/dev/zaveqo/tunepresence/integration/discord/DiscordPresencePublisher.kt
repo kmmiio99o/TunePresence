@@ -78,6 +78,10 @@ object DiscordPresencePublisher {
         try {
             activity?.let(DiscordSdkBridge::attachActivity)
             if (initialized) return
+            if (activity == null) {
+                Log.i(TAG, "Discord SDK initialization deferred until an Activity is available")
+                return
+            }
 
             DiscordSdkBridge.setDiscordClientPackage(
                 AppSettingsStore.settings.value.discordClientPackage
