@@ -7,14 +7,16 @@ import dev.zaveqo.tunepresence.BuildConfig
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.ActivityNameMode
 import dev.zaveqo.tunepresence.data.AppSettingsStore
+import dev.zaveqo.tunepresence.data.ArtworkUrlCache
 import dev.zaveqo.tunepresence.data.CurrentMedia
+import dev.zaveqo.tunepresence.data.CoverArtArchiveArtworkResolver
 import dev.zaveqo.tunepresence.data.MediaPresenceStore
 import dev.zaveqo.tunepresence.data.ItunesArtworkResolver
 import dev.zaveqo.tunepresence.data.shouldPublishPresence
 import java.io.IOException
 import java.security.GeneralSecurityException
-import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -66,7 +68,7 @@ object DiscordPresencePublisher {
     @Volatile
     private var initialized = false
     private lateinit var applicationContext: Context
-    private val artworkLookupExecutor = Executors.newSingleThreadExecutor()
+    private val artworkLookupExecutor = Executors.newFixedThreadPool(2)
     private val pendingArtworkLookups = mutableSetOf<String>()
     private var lastPresenceSubmission: PresenceSubmission? = null
     private var clearAlreadySubmitted = false
@@ -75,6 +77,7 @@ object DiscordPresencePublisher {
     fun initialize(context: Context, activity: Activity? = null) {
         applicationContext = context.applicationContext
         AppSettingsStore.initialize(applicationContext)
+        ArtworkUrlCache.initialize(applicationContext)
         try {
             activity?.let(DiscordSdkBridge::attachActivity)
             if (initialized) return
@@ -193,6 +196,19 @@ object DiscordPresencePublisher {
         }
         if (!status.value.authorized) return
 
+        if (media.artworkUrl == null) {
+            val album = media.album.ifBlank { media.title }
+            val cachedArtworkUrl = ArtworkUrlCache.get(media.artist, album, media.title)
+            if (cachedArtworkUrl != null) {
+                val mediaWithCachedArtwork =
+                    MediaPresenceStore.applyResolvedArtwork(media, cachedArtworkUrl)
+                if (mediaWithCachedArtwork != null) {
+                    publish(mediaWithCachedArtwork)
+                    return
+                }
+            }
+        }
+
         val activityName = when (settings.activityNameMode) {
             ActivityNameMode.CUSTOM -> settings.activityName
             ActivityNameMode.SOURCE_APP -> media.sourceApp
@@ -251,21 +267,31 @@ object DiscordPresencePublisher {
         if (media.artist.isBlank()) return
         val album = media.album.ifBlank { media.title }
         if (album.isBlank()) return
-        val key = "${media.artist.trim().lowercase(Locale.ROOT)}|${album.trim().lowercase(Locale.ROOT)}|${media.title.trim().lowercase(Locale.ROOT)}"
+        val key = listOf(media.artist.trim(), album.trim(), media.title.trim())
+            .joinToString("|") { it.lowercase(java.util.Locale.ROOT) }
         synchronized(pendingArtworkLookups) {
             if (!pendingArtworkLookups.add(key)) return
         }
 
-        artworkLookupExecutor.execute {
-            try {
-                val artworkUrl = ItunesArtworkResolver.resolve(media.artist, album, media.title)
-                    ?: return@execute
-                val updatedMedia = MediaPresenceStore.applyResolvedArtwork(media, artworkUrl)
-                    ?: return@execute
-                publish(updatedMedia)
-            } finally {
-                synchronized(pendingArtworkLookups) {
-                    pendingArtworkLookups.remove(key)
+        val remainingLookups = AtomicInteger(2)
+        val providers = listOf(
+            { ItunesArtworkResolver.resolve(media.artist, album, media.title) },
+            { CoverArtArchiveArtworkResolver.resolve(media.artist, album, media.title) }
+        )
+        providers.forEach { resolveArtwork ->
+            artworkLookupExecutor.execute {
+                try {
+                    val artworkUrl = resolveArtwork() ?: return@execute
+                    val updatedMedia = MediaPresenceStore.applyResolvedArtwork(media, artworkUrl)
+                        ?: return@execute
+                    ArtworkUrlCache.put(media.artist, album, media.title, artworkUrl)
+                    publish(updatedMedia)
+                } finally {
+                    if (remainingLookups.decrementAndGet() == 0) {
+                        synchronized(pendingArtworkLookups) {
+                            pendingArtworkLookups.remove(key)
+                        }
+                    }
                 }
             }
         }

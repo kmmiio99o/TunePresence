@@ -21,6 +21,7 @@
 namespace {
 
 constexpr char kLogTag[] = "TunePresenceDiscord";
+constexpr char kTransparentArtworkUrl[] = "https://www.google.com/images/cleardot.gif";
 JavaVM* javaVm = nullptr;
 jobject bridgeObject = nullptr;
 jmethodID presenceResultMethod = nullptr;
@@ -510,11 +511,17 @@ Java_dev_zaveqo_tunepresence_integration_discord_DiscordSdkBridge_nativeSetPrese
     const std::string songTitle = toUtf8(env, title);
     const std::string activityState = toUtf8(env, state);
     const std::string imageUrl = toUtf8(env, artworkUrl);
+    const std::string displayedImageUrl = imageUrl.empty()
+        ? kTransparentArtworkUrl
+        : imageUrl;
     const uint64_t startedAt = static_cast<uint64_t>(std::max<jlong>(startedAtEpochSeconds, 0));
     const uint64_t endsAt = static_cast<uint64_t>(std::max<jlong>(endsAtEpochSeconds, 0));
     const auto queuedAt = std::chrono::steady_clock::now();
 
-    enqueue([appName, songTitle, activityState, imageUrl, startedAt, endsAt, queuedAt]() {
+    enqueue([
+        appName, songTitle, activityState, imageUrl, displayedImageUrl,
+        startedAt, endsAt, queuedAt
+    ]() {
         if (!client || !connectionDesired.load()) {
             __android_log_print(ANDROID_LOG_WARN, kLogTag, "Presence update dropped: SDK client unavailable");
             return;
@@ -528,11 +535,9 @@ Java_dev_zaveqo_tunepresence_integration_discord_DiscordSdkBridge_nativeSetPrese
             activity.SetState(activityState);
         }
         activity.SetStatusDisplayType(discordpp::StatusDisplayTypes::Details);
-        if (!imageUrl.empty()) {
-            discordpp::ActivityAssets assets;
-            assets.SetLargeImage(std::optional<std::string>{imageUrl});
-            activity.SetAssets(std::optional<discordpp::ActivityAssets>{std::move(assets)});
-        }
+        discordpp::ActivityAssets assets;
+        assets.SetLargeImage(std::optional<std::string>{displayedImageUrl});
+        activity.SetAssets(std::optional<discordpp::ActivityAssets>{std::move(assets)});
         if (startedAt > 0 && endsAt > startedAt) {
             discordpp::ActivityTimestamps timestamps;
             timestamps.SetStart(startedAt);
