@@ -404,6 +404,12 @@ fun TunePresenceApp(
                                 0 -> HomeScreen(
                                     media = media,
                                     mediaControls = mediaControls,
+                                    notificationAccessEnabled = notificationAccess,
+                                    onOpenNotificationAccess = {
+                                        context.startActivity(
+                                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                        )
+                                    },
                                     batteryOptimizationDisabled = batteryOptimizationDisabled,
                                     onManageBatteryOptimization = ::openBatterySettings,
                                     modifier = Modifier.fillMaxSize()
