@@ -4,12 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.zaveqo.tunepresence.data.AppSettingsStore
 import dev.zaveqo.tunepresence.data.MediaPresenceStore
+import dev.zaveqo.tunepresence.data.ThemeMode
 import dev.zaveqo.tunepresence.integration.discord.DiscordPresencePublisher
 import dev.zaveqo.tunepresence.integration.update.AppUpdateNotifications
 import dev.zaveqo.tunepresence.integration.update.UpdateNotificationAction
@@ -30,7 +33,16 @@ class MainActivity : ComponentActivity() {
         DiscordPresencePublisher.initialize(this, this)
         DiscordPresencePublisher.publish(MediaPresenceStore.media.value)
         setContent {
-            TunePresenceTheme {
+            val settings by AppSettingsStore.settings.collectAsState()
+            val darkTheme = when (settings.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            TunePresenceTheme(
+                darkTheme = darkTheme,
+                dynamicColor = settings.dynamicColor
+            ) {
                 TunePresenceApp(
                     updateNotificationAction = updateNotificationAction,
                     showLaunchReveal = showLaunchReveal,

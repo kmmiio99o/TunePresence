@@ -209,6 +209,9 @@ object DiscordPresencePublisher {
             }
         }
 
+        val artistLine = media.artist.takeIf {
+            settings.showArtistLine && it.isNotBlank()
+        }
         val activityName = when (settings.activityNameMode) {
             ActivityNameMode.CUSTOM -> settings.activityName
             ActivityNameMode.SOURCE_APP -> media.sourceApp
@@ -217,11 +220,11 @@ object DiscordPresencePublisher {
         }.ifBlank { settings.activityName }
         val isPlaying = media.isPlaying
         val stateText = when {
-            !media.isPaused -> media.artist.takeIf(String::isNotBlank)
-            media.artist.isBlank() ->
+            !media.isPaused -> artistLine
+            artistLine == null ->
                 applicationContext.getString(R.string.presence_state_paused)
             else ->
-                applicationContext.getString(R.string.presence_state_paused_artist, media.artist)
+                applicationContext.getString(R.string.presence_state_paused_artist, artistLine)
         }
         val title = media.title
             .ifBlank { applicationContext.getString(R.string.untitled_track) }

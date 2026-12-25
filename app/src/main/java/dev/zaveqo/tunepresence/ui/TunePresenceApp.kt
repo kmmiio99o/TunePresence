@@ -93,7 +93,12 @@ import dev.zaveqo.tunepresence.ui.screens.about.AboutScreen
 import dev.zaveqo.tunepresence.ui.screens.excludedapps.ExcludedAppsScreen
 import dev.zaveqo.tunepresence.ui.screens.home.HomeScreen
 import dev.zaveqo.tunepresence.ui.screens.onboarding.OnboardingScreen
+import dev.zaveqo.tunepresence.ui.screens.settings.AccessSettingsScreen
+import dev.zaveqo.tunepresence.ui.screens.settings.AppearanceSettingsScreen
+import dev.zaveqo.tunepresence.ui.screens.settings.DiscordSettingsScreen
+import dev.zaveqo.tunepresence.ui.screens.settings.PresenceSettingsScreen
 import dev.zaveqo.tunepresence.ui.screens.settings.SettingsScreen
+import dev.zaveqo.tunepresence.ui.screens.settings.SettingsSubpage
 import dev.zaveqo.tunepresence.ui.screens.update.UpdatesScreen
 import dev.zaveqo.tunepresence.ui.screens.update.rememberUpdateAvailability
 import dev.zaveqo.tunepresence.ui.components.LaunchRevealOverlay
@@ -132,6 +137,7 @@ fun TunePresenceApp(
     var selectedTab by remember { mutableIntStateOf(0) }
     var showingAbout by remember { mutableStateOf(false) }
     var showingUpdates by remember { mutableStateOf(false) }
+    var settingsSubpage by remember { mutableStateOf<SettingsSubpage?>(null) }
     val updateAvailability = rememberUpdateAvailability(settings.onboardingComplete)
     var activeUpdateNotificationAction by remember {
         mutableStateOf<UpdateNotificationAction?>(null)
@@ -144,6 +150,7 @@ fun TunePresenceApp(
             activeUpdateNotificationAction = updateNotificationAction
             selectedTab = 1
             showingAbout = false
+            settingsSubpage = null
             aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
             showingUpdates = true
             if (!reducedMotion) {
@@ -178,7 +185,8 @@ fun TunePresenceApp(
         GlobalPresenceTileService.requestRefresh(context)
     }
     PredictiveBackHandler(
-        enabled = selectedTab == 1 && (showingAbout || showingUpdates)
+        enabled = selectedTab == 1 &&
+            (showingAbout || showingUpdates || settingsSubpage != null)
     ) { progress ->
         try {
             progress.collect { backEvent ->
@@ -191,6 +199,7 @@ fun TunePresenceApp(
             }
             showingAbout = false
             showingUpdates = false
+            settingsSubpage = null
         } catch (cancelled: CancellationException) {
             withContext(NonCancellable) {
                 if (reducedMotion) {
@@ -213,6 +222,7 @@ fun TunePresenceApp(
         coroutineScope.launch {
             aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
             showingUpdates = false
+            settingsSubpage = null
             showingAbout = true
             if (!reducedMotion) {
                 aboutBackProgress.animateTo(
@@ -227,6 +237,7 @@ fun TunePresenceApp(
         coroutineScope.launch {
             aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
             showingAbout = false
+            settingsSubpage = null
             showingUpdates = true
             if (!reducedMotion) {
                 aboutBackProgress.animateTo(
@@ -246,6 +257,22 @@ fun TunePresenceApp(
             }
             showingAbout = false
             showingUpdates = false
+            settingsSubpage = null
+        }
+    }
+
+    fun openSettingsSubpage(subpage: SettingsSubpage) {
+        coroutineScope.launch {
+            aboutBackProgress.snapTo(if (reducedMotion) 0f else 1f)
+            showingAbout = false
+            showingUpdates = false
+            settingsSubpage = subpage
+            if (!reducedMotion) {
+                aboutBackProgress.animateTo(
+                    0f,
+                    tween(250, easing = LinearOutSlowInEasing)
+                )
+            }
         }
     }
 
@@ -420,26 +447,75 @@ fun TunePresenceApp(
                                             settings = settings,
                                             discordStatus = discordStatus,
                                             notificationAccessEnabled = notificationAccess,
-                                            batteryOptimizationDisabled = batteryOptimizationDisabled,
-                                            isHuaweiDevice = isHuaweiDevice,
-                                            onActivityNameSave = AppSettingsStore::setActivityName,
-                                            onActivityNameModeChange = AppSettingsStore::setActivityNameMode,
-                                            onDiscordClientChange = DiscordPresencePublisher::setDiscordClientPackage,
-                                            onAuthorizeDiscord = DiscordPresencePublisher::authorize,
-                                            onPausedActivityChange = AppSettingsStore::setShowPausedActivity,
-                                            onPresenceEnabledChange = DiscordPresencePublisher::setPresenceEnabled,
+                                            updateVersionName = updateAvailability.release?.versionName,
+                                            onOpenSubpage = ::openSettingsSubpage,
                                             onOpenAbout = ::openAbout,
                                             onOpenUpdates = ::openUpdates,
-                                            updateVersionName = updateAvailability.release?.versionName,
-                                            onManageNotificationAccess = {
-                                                context.startActivity(
-                                                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                                )
-                                            },
-                                            onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
-                                            onOpenBatterySettings = ::openBatterySettings,
                                             modifier = Modifier.fillMaxSize()
                                         )
+                                        val settingsSubpageModifier = Modifier
+                                            .fillMaxSize()
+                                            .graphicsLayer {
+                                                translationX =
+                                                    size.width * aboutBackProgress.value
+                                            }
+                                        when (settingsSubpage) {
+                                            SettingsSubpage.PRESENCE -> PresenceSettingsScreen(
+                                                settings = settings,
+                                                onBack = ::closeSettingsSubpage,
+                                                onPresenceEnabledChange =
+                                                    DiscordPresencePublisher::setPresenceEnabled,
+                                                onPausedActivityChange =
+                                                    AppSettingsStore::setShowPausedActivity,
+                                                onShowArtistLineChange =
+                                                    AppSettingsStore::setShowArtistLine,
+                                                onActivityNameModeChange =
+                                                    AppSettingsStore::setActivityNameMode,
+                                                onActivityNameSave =
+                                                    AppSettingsStore::setActivityName,
+                                                modifier = settingsSubpageModifier
+                                            )
+                                            SettingsSubpage.DISCORD -> DiscordSettingsScreen(
+                                                settings = settings,
+                                                discordStatus = discordStatus,
+                                                onBack = ::closeSettingsSubpage,
+                                                onDiscordClientChange =
+                                                    DiscordPresencePublisher::setDiscordClientPackage,
+                                                onAuthorizeDiscord =
+                                                    DiscordPresencePublisher::authorize,
+                                                modifier = settingsSubpageModifier
+                                            )
+                                            SettingsSubpage.APPEARANCE -> AppearanceSettingsScreen(
+                                                settings = settings,
+                                                onBack = ::closeSettingsSubpage,
+                                                onThemeModeChange =
+                                                    AppSettingsStore::setThemeMode,
+                                                onDynamicColorChange =
+                                                    AppSettingsStore::setDynamicColor,
+                                                modifier = settingsSubpageModifier
+                                            )
+                                            SettingsSubpage.ACCESS -> AccessSettingsScreen(
+                                                onBack = ::closeSettingsSubpage,
+                                                notificationAccessEnabled = notificationAccess,
+                                                updateNotificationsEnabled = updateNotificationsEnabled,
+                                                batteryOptimizationDisabled =
+                                                    batteryOptimizationDisabled,
+                                                isHuaweiDevice = isHuaweiDevice,
+                                                onManageNotificationAccess = {
+                                                    context.startActivity(
+                                                        Intent(
+                                                            Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+                                                        )
+                                                    )
+                                                },
+                                                onManageUpdateNotifications =
+                                                    ::manageUpdateNotifications,
+                                                onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
+                                                onOpenBatterySettings = ::openBatterySettings,
+                                                modifier = settingsSubpageModifier
+                                            )
+                                            null -> Unit
+                                        }
                                         if (showingAbout) {
                                             AboutScreen(
                                                 onBack = ::closeSettingsSubpage,
@@ -481,7 +557,7 @@ fun TunePresenceApp(
                             }
                         }
                         AppBottomBar(
-                            visible = !showingAbout && !showingUpdates,
+                            visible = !showingAbout && !showingUpdates && settingsSubpage == null,
                             selectedTab = selectedTab,
                             updateAvailable = updateAvailability.release != null,
                             reducedMotion = reducedMotion,
@@ -490,6 +566,7 @@ fun TunePresenceApp(
                                 selectedTab = tab
                                 showingAbout = false
                                 showingUpdates = false
+                                settingsSubpage = null
                             }
                         )
                     }
