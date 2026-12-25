@@ -5,9 +5,9 @@ plugins {
 
 val appVersionCode = providers.gradleProperty("releaseVersionCode")
     .map { it.toInt() }
-    .orElse(30000000)
+    .orElse(40000000)
 val appVersionName = providers.gradleProperty("releaseVersionName")
-    .orElse("0.3.0")
+    .orElse("0.4.0")
 
 android {
     namespace = "dev.zaveqo.tunepresence"
