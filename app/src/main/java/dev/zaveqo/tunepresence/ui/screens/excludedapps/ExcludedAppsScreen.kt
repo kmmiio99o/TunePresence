@@ -97,11 +97,11 @@ fun ExcludedAppsScreen(
                     end = 20.dp,
                     bottom = 112.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 item {
                     Column(
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
