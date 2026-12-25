@@ -31,58 +31,60 @@ internal fun DiscordAccountRow(
     loadFailed: Boolean,
     onReauthorize: () -> Unit
 ) {
-    ListItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onReauthorize),
-        leadingContent = {
-            val avatar = profile?.avatar
-            if (avatar != null) {
-                Image(
-                    bitmap = avatar.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp).clip(CircleShape)
+    SettingsRowSurface {
+        ListItem(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onReauthorize),
+            leadingContent = {
+                val avatar = profile?.avatar
+                if (avatar != null) {
+                    Image(
+                        bitmap = avatar.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp).clip(CircleShape)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            supportingContent = {
+                Text(
+                    text = when {
+                        profile != null -> "@${profile.username}"
+                        loading -> stringResource(R.string.settings_discord_authorized_summary)
+                        loadFailed -> stringResource(R.string.settings_discord_profile_unavailable)
+                        else -> stringResource(R.string.settings_discord_authorized_summary)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.Person,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        supportingContent = {
+            },
+            trailingContent = {
+                when {
+                    loading -> CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp
+                    )
+                    else -> Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        ) {
             Text(
-                text = when {
-                    profile != null -> "@${profile.username}"
-                    loading -> stringResource(R.string.settings_discord_authorized_summary)
-                    loadFailed -> stringResource(R.string.settings_discord_profile_unavailable)
-                    else -> stringResource(R.string.settings_discord_authorized_summary)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = profile?.displayName ?: profile?.username
+                ?: stringResource(R.string.settings_discord_authorized),
+                style = MaterialTheme.typography.titleMedium
             )
-        },
-        trailingContent = {
-            when {
-                loading -> CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.dp
-                )
-                else -> Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    ) {
-        Text(
-            text = profile?.displayName ?: profile?.username
-            ?: stringResource(R.string.settings_discord_authorized),
-            style = MaterialTheme.typography.titleMedium
-        )
+        }
     }
 }

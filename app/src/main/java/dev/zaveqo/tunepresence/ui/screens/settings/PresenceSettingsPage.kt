@@ -96,6 +96,23 @@ internal fun PresenceSettingsPage(
     var activityNameDraft by rememberSaveable(settings.activityName) {
         mutableStateOf(settings.activityName)
     }
+    val activityNameModeRows: List<@Composable () -> Unit> =
+        ActivityNameMode.entries.map { mode ->
+            {
+                SettingsTile(
+                    icon = Icons.Rounded.GraphicEq,
+                    title = stringResource(mode.labelResource()),
+                    onClick = { onActivityNameModeChange(mode) },
+                    selected = settings.activityNameMode == mode,
+                    trailingIcon = {
+                        RadioButton(
+                            selected = settings.activityNameMode == mode,
+                            onClick = null
+                        )
+                    }
+                )
+            }
+        }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -119,31 +136,37 @@ internal fun PresenceSettingsPage(
                 )
             }
             item {
-                SettingsGroup {
-                    SettingsSwitchTile(
-                        icon = Icons.Rounded.GraphicEq,
-                        title = stringResource(R.string.settings_presence_enabled_title),
-                        subtitle = stringResource(R.string.settings_presence_enabled_summary),
-                        checked = settings.presenceEnabled,
-                        onCheckedChange = onPresenceEnabledChange
+                SettingsGroup(
+                    listOf(
+                        {
+                            SettingsSwitchTile(
+                                icon = Icons.Rounded.GraphicEq,
+                                title = stringResource(R.string.settings_presence_enabled_title),
+                                subtitle = stringResource(R.string.settings_presence_enabled_summary),
+                                checked = settings.presenceEnabled,
+                                onCheckedChange = onPresenceEnabledChange
+                            )
+                        },
+                        {
+                            SettingsSwitchTile(
+                                icon = Icons.Rounded.PauseCircle,
+                                title = stringResource(R.string.settings_paused_title),
+                                subtitle = stringResource(R.string.settings_paused_summary),
+                                checked = settings.showPausedActivity,
+                                onCheckedChange = onPausedActivityChange
+                            )
+                        },
+                        {
+                            SettingsSwitchTile(
+                                icon = Icons.Rounded.PrivacyTip,
+                                title = stringResource(R.string.settings_artist_line_title),
+                                subtitle = stringResource(R.string.settings_artist_line_summary),
+                                checked = settings.showArtistLine,
+                                onCheckedChange = onShowArtistLineChange
+                            )
+                        }
                     )
-                    SettingsRowGap()
-                    SettingsSwitchTile(
-                        icon = Icons.Rounded.PauseCircle,
-                        title = stringResource(R.string.settings_paused_title),
-                        subtitle = stringResource(R.string.settings_paused_summary),
-                        checked = settings.showPausedActivity,
-                        onCheckedChange = onPausedActivityChange
-                    )
-                    SettingsRowGap()
-                    SettingsSwitchTile(
-                        icon = Icons.Rounded.PrivacyTip,
-                        title = stringResource(R.string.settings_artist_line_title),
-                        subtitle = stringResource(R.string.settings_artist_line_summary),
-                        checked = settings.showArtistLine,
-                        onCheckedChange = onShowArtistLineChange
-                    )
-                }
+                )
             }
             item {
                 SettingsSectionHeader(
@@ -151,61 +174,49 @@ internal fun PresenceSettingsPage(
                 )
             }
             item {
-                SettingsGroup {
-                    ActivityNameMode.entries.forEachIndexed { index, mode ->
-                        if (index > 0) SettingsRowGap()
-                        SettingsTile(
-                            icon = Icons.Rounded.GraphicEq,
-                            title = stringResource(mode.labelResource()),
-                            onClick = { onActivityNameModeChange(mode) },
-                            selected = settings.activityNameMode == mode,
-                            trailingIcon = {
-                                RadioButton(
-                                    selected = settings.activityNameMode == mode,
-                                    onClick = null
-                                )
-                            }
-                        )
-                    }
-                }
+                SettingsGroup(activityNameModeRows)
             }
             if (settings.activityNameMode == ActivityNameMode.CUSTOM) {
                 item {
-                    SettingsGroup {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_activity_name_support),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            OutlinedTextField(
-                                value = activityNameDraft,
-                                onValueChange = { activityNameDraft = it.take(64) },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = {
-                                    Text(stringResource(R.string.settings_activity_name))
-                                },
-                                singleLine = true
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                Button(
-                                    onClick = { onActivityNameSave(activityNameDraft.trim()) },
-                                    enabled = activityNameDraft.isNotBlank() &&
-                                        activityNameDraft.trim() != settings.activityName
+                    SettingsGroup(
+                        listOf({
+                            SettingsRowSurface {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Text(stringResource(R.string.settings_save))
+                                    Text(
+                                        text = stringResource(R.string.settings_activity_name_support),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    OutlinedTextField(
+                                        value = activityNameDraft,
+                                        onValueChange = { activityNameDraft = it.take(64) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = {
+                                            Text(stringResource(R.string.settings_activity_name))
+                                        },
+                                        singleLine = true
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        Button(
+                                            onClick = { onActivityNameSave(activityNameDraft.trim()) },
+                                            enabled = activityNameDraft.isNotBlank() &&
+                                                activityNameDraft.trim() != settings.activityName
+                                        ) {
+                                            Text(stringResource(R.string.settings_save))
+                                        }
+                                    }
                                 }
                             }
-                        }
-                    }
+                        })
+                    )
                 }
             }
         }

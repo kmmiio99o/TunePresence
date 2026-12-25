@@ -56,6 +56,22 @@ internal fun AppearanceSettingsPage(
     modifier: Modifier = Modifier
 ) {
     val dynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val themeModeRows: List<@Composable () -> Unit> = ThemeMode.entries.map { mode ->
+        {
+            SettingsTile(
+                icon = Icons.Rounded.Palette,
+                title = stringResource(mode.labelResource()),
+                onClick = { onThemeModeChange(mode) },
+                selected = settings.themeMode == mode,
+                trailingIcon = {
+                    RadioButton(
+                        selected = settings.themeMode == mode,
+                        onClick = null
+                    )
+                }
+            )
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -84,41 +100,27 @@ internal fun AppearanceSettingsPage(
                 )
             }
             item {
-                SettingsGroup {
-                    ThemeMode.entries.forEachIndexed { index, mode ->
-                        if (index > 0) SettingsRowGap()
-                        SettingsTile(
-                            icon = Icons.Rounded.Palette,
-                            title = stringResource(mode.labelResource()),
-                            onClick = { onThemeModeChange(mode) },
-                            selected = settings.themeMode == mode,
-                            trailingIcon = {
-                                RadioButton(
-                                    selected = settings.themeMode == mode,
-                                    onClick = null
-                                )
-                            }
-                        )
-                    }
-                }
+                SettingsGroup(themeModeRows)
             }
             item {
-                SettingsGroup {
-                    SettingsSwitchTile(
-                        icon = Icons.Rounded.Palette,
-                        title = stringResource(R.string.settings_dynamic_color_title),
-                        subtitle = stringResource(
-                            if (dynamicColorSupported) {
-                                R.string.settings_dynamic_color_summary
-                            } else {
-                                R.string.settings_dynamic_color_unsupported
-                            }
-                        ),
-                        checked = settings.dynamicColor,
-                        onCheckedChange = onDynamicColorChange,
-                        enabled = dynamicColorSupported
-                    )
-                }
+                SettingsGroup(
+                    listOf({
+                        SettingsSwitchTile(
+                            icon = Icons.Rounded.Palette,
+                            title = stringResource(R.string.settings_dynamic_color_title),
+                            subtitle = stringResource(
+                                if (dynamicColorSupported) {
+                                    R.string.settings_dynamic_color_summary
+                                } else {
+                                    R.string.settings_dynamic_color_unsupported
+                                }
+                            ),
+                            checked = settings.dynamicColor,
+                            onCheckedChange = onDynamicColorChange,
+                            enabled = dynamicColorSupported
+                        )
+                    })
+                )
             }
         }
     }

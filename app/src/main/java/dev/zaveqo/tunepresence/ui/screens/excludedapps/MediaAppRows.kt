@@ -27,7 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.InstalledMediaApp
+import dev.zaveqo.tunepresence.ui.components.GroupedRowSurface
 import dev.zaveqo.tunepresence.ui.components.IconBubble
+import dev.zaveqo.tunepresence.ui.components.groupedRowShape
 
 @Composable
 internal fun MediaAppsMessage(message: String) {
@@ -55,15 +57,14 @@ internal fun MediaAppsMessage(message: String) {
 internal fun MediaAppRow(
     app: InstalledMediaApp,
     excluded: Boolean,
-    onPackageExcludedChange: (String, Boolean) -> Unit
+    onPackageExcludedChange: (String, Boolean) -> Unit,
+    rowIndex: Int,
+    rowCount: Int
 ) {
     val allowed = !excluded
-    Surface(
+    GroupedRowSurface(
         onClick = { onPackageExcludedChange(app.packageName, allowed) },
-        modifier = Modifier.fillMaxWidth(),
-        color = if (allowed) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.extraLarge
+        shape = groupedRowShape(rowIndex, rowCount)
     ) {
         Row(
             modifier = Modifier
@@ -89,8 +90,7 @@ internal fun MediaAppRow(
                     text = app.label,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
-                    color = if (allowed) MaterialTheme.colorScheme.onPrimaryContainer
-                    else MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(
@@ -98,8 +98,7 @@ internal fun MediaAppRow(
                         else R.string.settings_app_excluded
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (allowed) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Switch(

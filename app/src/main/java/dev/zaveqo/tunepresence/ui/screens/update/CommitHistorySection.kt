@@ -12,7 +12,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -41,6 +40,8 @@ import dev.zaveqo.tunepresence.integration.github.GitHubCommit
 import dev.zaveqo.tunepresence.integration.github.GitHubCommitRepository
 import dev.zaveqo.tunepresence.integration.github.GitHubHistoryException
 import dev.zaveqo.tunepresence.integration.github.GitHubHistoryFailure
+import dev.zaveqo.tunepresence.ui.components.GroupedRowGroup
+import dev.zaveqo.tunepresence.ui.components.GroupedRowSurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -177,25 +178,18 @@ internal fun CommitHistorySection() {
                 )
             }
             else -> {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = MaterialTheme.shapes.extraLarge
-                ) {
-                    Column {
-                        state.commits.forEachIndexed { index, commit ->
-                            CommitHistoryRow(
-                                commit = commit,
-                                onClick = { selectedCommit = commit }
-                            )
-                            if (index < state.commits.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = 76.dp, end = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                GroupedRowGroup(
+                    state.commits.map { commit ->
+                        {
+                            GroupedRowSurface {
+                                CommitHistoryRow(
+                                    commit = commit,
+                                    onClick = { selectedCommit = commit }
                                 )
                             }
                         }
                     }
-                }
+                )
 
                 if (state.error != null) {
                     HistoryErrorCard(

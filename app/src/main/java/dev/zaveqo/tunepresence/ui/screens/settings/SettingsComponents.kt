@@ -1,19 +1,14 @@
 package dev.zaveqo.tunepresence.ui.screens.settings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.ActivityNameMode
 import dev.zaveqo.tunepresence.data.ThemeMode
+import dev.zaveqo.tunepresence.ui.components.GroupedActionRow
+import dev.zaveqo.tunepresence.ui.components.GroupedRowGroup
+import dev.zaveqo.tunepresence.ui.components.GroupedRowSurface
 
 internal fun ActivityNameMode.labelResource(): Int = when (this) {
     ActivityNameMode.CUSTOM -> R.string.settings_activity_mode_custom
@@ -43,17 +41,8 @@ internal fun ThemeMode.labelResource(): Int = when (this) {
 }
 
 @Composable
-internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 4.dp),
-            content = content
-        )
-    }
+internal fun SettingsGroup(items: List<@Composable () -> Unit>) {
+    GroupedRowGroup(items)
 }
 
 @Composable
@@ -70,8 +59,12 @@ internal fun SettingsSectionHeader(text: String) {
 }
 
 @Composable
-internal fun SettingsRowGap() {
-    Spacer(modifier = Modifier.height(8.dp))
+internal fun SettingsRowSurface(
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    GroupedRowSurface(color = color, modifier = modifier, content = content)
 }
 
 @Composable
@@ -89,36 +82,14 @@ internal fun SettingsTile(
         )
     }
 ) {
-    ListItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        supportingContent = subtitle.takeIf(String::isNotBlank)?.let { supportingText ->
-            {
-                Text(
-                    text = supportingText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        trailingContent = trailingIcon,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
-        )
-    }
+    GroupedActionRow(
+        title = title,
+        subtitle = subtitle,
+        icon = icon,
+        selected = selected,
+        onClick = onClick,
+        trailingContent = trailingIcon
+    )
 }
 
 @Composable
@@ -130,44 +101,48 @@ internal fun SettingsSwitchTile(
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true
 ) {
-    ListItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.38f)
-            .clickable(enabled = enabled) {
-                onCheckedChange(!checked)
-            },
-        leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (checked) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        supportingContent = {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = enabled,
-                modifier = Modifier.semantics {
-                    contentDescription = title
-                }
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    val colorScheme = MaterialTheme.colorScheme
+    SettingsRowSurface(
+        modifier = Modifier.alpha(if (enabled) 1f else 0.38f)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
-        )
+        ListItem(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = enabled) {
+                    onCheckedChange(!checked)
+                },
+            leadingContent = {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (checked) colorScheme.primary else colorScheme.onSurfaceVariant
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant
+                )
+            },
+            trailingContent = {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    enabled = enabled,
+                    modifier = Modifier.semantics {
+                        contentDescription = title
+                    }
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colorScheme.onSurface,
+                fontWeight = FontWeight.Medium
+            )
+        }
     }
 }

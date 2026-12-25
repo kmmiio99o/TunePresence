@@ -71,6 +71,29 @@ internal fun AccessSettingsPage(
     onOpenBatterySettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val backgroundSettingsRows: List<@Composable () -> Unit> = buildList {
+        if (isHuaweiDevice) {
+            add {
+                SettingsTile(
+                    icon = Icons.Rounded.BatterySaver,
+                    title = stringResource(R.string.settings_huawei_title),
+                    subtitle = stringResource(R.string.settings_huawei_summary),
+                    onClick = onOpenHuaweiSettings
+                )
+            }
+        }
+        if (!batteryOptimizationDisabled) {
+            add {
+                SettingsTile(
+                    icon = Icons.Rounded.BatterySaver,
+                    title = stringResource(R.string.settings_battery_action),
+                    subtitle = stringResource(R.string.settings_battery_summary),
+                    onClick = onOpenBatterySettings
+                )
+            }
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -93,37 +116,42 @@ internal fun AccessSettingsPage(
                 )
             }
             item {
-                SettingsGroup {
-                    SettingsTile(
-                        icon = Icons.Rounded.NotificationsActive,
-                        title = stringResource(R.string.settings_access_title),
-                        subtitle = stringResource(
-                            if (notificationAccessEnabled) {
-                                R.string.settings_access_enabled
-                            } else {
-                                R.string.settings_access_disabled
-                            }
-                        ),
-                        onClick = onManageNotificationAccess,
-                        selected = notificationAccessEnabled,
-                        trailingIcon = { SettingsStatusMark(notificationAccessEnabled) }
+                SettingsGroup(
+                    listOf(
+                        {
+                            SettingsTile(
+                                icon = Icons.Rounded.NotificationsActive,
+                                title = stringResource(R.string.settings_access_title),
+                                subtitle = stringResource(
+                                    if (notificationAccessEnabled) {
+                                        R.string.settings_access_enabled
+                                    } else {
+                                        R.string.settings_access_disabled
+                                    }
+                                ),
+                                onClick = onManageNotificationAccess,
+                                selected = notificationAccessEnabled,
+                                trailingIcon = { SettingsStatusMark(notificationAccessEnabled) }
+                            )
+                        },
+                        {
+                            SettingsTile(
+                                icon = Icons.Rounded.Update,
+                                title = stringResource(R.string.settings_update_notifications),
+                                subtitle = stringResource(
+                                    if (updateNotificationsEnabled) {
+                                        R.string.settings_update_notifications_enabled
+                                    } else {
+                                        R.string.settings_update_notifications_disabled
+                                    }
+                                ),
+                                onClick = onManageUpdateNotifications,
+                                selected = updateNotificationsEnabled,
+                                trailingIcon = { SettingsStatusMark(updateNotificationsEnabled) }
+                            )
+                        }
                     )
-                    SettingsRowGap()
-                    SettingsTile(
-                        icon = Icons.Rounded.Update,
-                        title = stringResource(R.string.settings_update_notifications),
-                        subtitle = stringResource(
-                            if (updateNotificationsEnabled) {
-                                R.string.settings_update_notifications_enabled
-                            } else {
-                                R.string.settings_update_notifications_disabled
-                            }
-                        ),
-                        onClick = onManageUpdateNotifications,
-                        selected = updateNotificationsEnabled,
-                        trailingIcon = { SettingsStatusMark(updateNotificationsEnabled) }
-                    )
-                }
+                )
             }
             if (isHuaweiDevice || !batteryOptimizationDisabled) {
                 item {
@@ -132,25 +160,7 @@ internal fun AccessSettingsPage(
                     )
                 }
                 item {
-                    SettingsGroup {
-                        if (isHuaweiDevice) {
-                            SettingsTile(
-                                icon = Icons.Rounded.BatterySaver,
-                                title = stringResource(R.string.settings_huawei_title),
-                                subtitle = stringResource(R.string.settings_huawei_summary),
-                                onClick = onOpenHuaweiSettings
-                            )
-                            if (!batteryOptimizationDisabled) SettingsRowGap()
-                        }
-                        if (!batteryOptimizationDisabled) {
-                            SettingsTile(
-                                icon = Icons.Rounded.BatterySaver,
-                                title = stringResource(R.string.settings_battery_action),
-                                subtitle = stringResource(R.string.settings_battery_summary),
-                                onClick = onOpenBatterySettings
-                            )
-                        }
-                    }
+                    SettingsGroup(backgroundSettingsRows)
                 }
             }
         }

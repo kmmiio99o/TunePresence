@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -86,6 +86,7 @@ fun ExcludedAppsScreen(
                 )
             }
         } else {
+            val mediaApps = installedApps.orEmpty()
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -122,14 +123,16 @@ fun ExcludedAppsScreen(
                     installedApps.isNullOrEmpty() -> item {
                         MediaAppsMessage(stringResource(R.string.settings_no_media_apps))
                     }
-                    else -> items(
-                        items = installedApps.orEmpty(),
-                        key = InstalledMediaApp::packageName
-                    ) { app ->
+                    else -> itemsIndexed(
+                        items = mediaApps,
+                        key = { _, app -> app.packageName }
+                    ) { index, app ->
                         MediaAppRow(
                             app = app,
                             excluded = app.packageName in excludedPackages,
-                            onPackageExcludedChange = onPackageExcludedChange
+                            onPackageExcludedChange = onPackageExcludedChange,
+                            rowIndex = index,
+                            rowCount = mediaApps.size
                         )
                     }
                 }

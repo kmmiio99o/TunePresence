@@ -65,7 +65,7 @@ internal fun SettingsOverviewPage(
                 SettingsSectionHeader(stringResource(R.string.settings_group_presence))
             }
             item {
-                SettingsGroup {
+                SettingsGroup(listOf({
                     SettingsTile(
                         icon = Icons.Rounded.GraphicEq,
                         title = stringResource(R.string.settings_presence_page_title),
@@ -79,74 +79,81 @@ internal fun SettingsOverviewPage(
                         selected = settings.presenceEnabled,
                         onClick = onOpenPresence
                     )
-                }
+                }))
             }
             item {
                 SettingsSectionHeader(stringResource(R.string.settings_group_app))
             }
             item {
-                SettingsGroup {
-                    SettingsTile(
-                        icon = Icons.Rounded.SportsEsports,
-                        title = stringResource(R.string.settings_discord_page_title),
-                        subtitle = stringResource(
-                            if (discordStatus.authorized) {
-                                R.string.settings_discord_summary_connected
-                            } else {
-                                R.string.settings_discord_summary_not_connected
-                            }
-                        ),
-                        selected = discordStatus.authorized,
-                        onClick = onOpenDiscord
-                    )
-                    SettingsRowGap()
-                    SettingsTile(
-                        icon = Icons.Rounded.Palette,
-                        title = stringResource(R.string.settings_appearance_title),
-                        subtitle = stringResource(
-                            R.string.settings_appearance_summary,
-                            stringResource(settings.themeMode.labelResource())
-                        ),
-                        onClick = onOpenAppearance
-                    )
-                    SettingsRowGap()
-                    SettingsTile(
-                        icon = Icons.Rounded.NotificationsActive,
-                        title = stringResource(R.string.settings_access_page_title),
-                        subtitle = stringResource(
-                            if (notificationAccessEnabled) {
-                                R.string.settings_access_overview_ready
-                            } else {
-                                R.string.settings_access_overview_attention
-                            }
-                        ),
-                        selected = notificationAccessEnabled,
-                        onClick = onOpenAccess
-                    )
-                }
+                SettingsGroup(listOf(
+                    {
+                        SettingsTile(
+                            icon = Icons.Rounded.SportsEsports,
+                            title = stringResource(R.string.settings_discord_page_title),
+                            subtitle = stringResource(
+                                if (discordStatus.authorized) {
+                                    R.string.settings_discord_summary_connected
+                                } else {
+                                    R.string.settings_discord_summary_not_connected
+                                }
+                            ),
+                            selected = discordStatus.authorized,
+                            onClick = onOpenDiscord
+                        )
+                    },
+                    {
+                        SettingsTile(
+                            icon = Icons.Rounded.Palette,
+                            title = stringResource(R.string.settings_appearance_title),
+                            subtitle = stringResource(
+                                R.string.settings_appearance_summary,
+                                stringResource(settings.themeMode.labelResource())
+                            ),
+                            onClick = onOpenAppearance
+                        )
+                    },
+                    {
+                        SettingsTile(
+                            icon = Icons.Rounded.NotificationsActive,
+                            title = stringResource(R.string.settings_access_page_title),
+                            subtitle = stringResource(
+                                if (notificationAccessEnabled) {
+                                    R.string.settings_access_overview_ready
+                                } else {
+                                    R.string.settings_access_overview_attention
+                                }
+                            ),
+                            selected = notificationAccessEnabled,
+                            onClick = onOpenAccess
+                        )
+                    }
+                ))
             }
             item {
                 SettingsSectionHeader(stringResource(R.string.settings_group_app_info))
             }
             item {
-                SettingsGroup {
-                    SettingsTile(
-                        icon = Icons.Rounded.Update,
-                        title = stringResource(R.string.about_update_title),
-                        subtitle = updateVersionName?.let {
-                            stringResource(R.string.about_update_available, it)
-                        } ?: stringResource(R.string.settings_updates_summary),
-                        selected = updateVersionName != null,
-                        onClick = onOpenUpdates
-                    )
-                    SettingsRowGap()
-                    SettingsTile(
-                        icon = Icons.Rounded.Info,
-                        title = stringResource(R.string.settings_about_title),
-                        subtitle = stringResource(R.string.settings_about_summary),
-                        onClick = onOpenAbout
-                    )
-                }
+                SettingsGroup(listOf(
+                    {
+                        SettingsTile(
+                            icon = Icons.Rounded.Update,
+                            title = stringResource(R.string.about_update_title),
+                            subtitle = updateVersionName?.let {
+                                stringResource(R.string.about_update_available, it)
+                            } ?: stringResource(R.string.settings_updates_summary),
+                            selected = updateVersionName != null,
+                            onClick = onOpenUpdates
+                        )
+                    },
+                    {
+                        SettingsTile(
+                            icon = Icons.Rounded.Info,
+                            title = stringResource(R.string.settings_about_title),
+                            subtitle = stringResource(R.string.settings_about_summary),
+                            onClick = onOpenAbout
+                        )
+                    }
+                ))
             }
         }
     }

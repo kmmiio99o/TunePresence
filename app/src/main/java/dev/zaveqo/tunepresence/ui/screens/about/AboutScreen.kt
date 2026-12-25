@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.BuildConfig
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.ui.components.CollapsingTitleAppBar
+import dev.zaveqo.tunepresence.ui.components.GroupedRowGroup
 import dev.zaveqo.tunepresence.ui.rememberSystemReducedMotionEnabled
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,9 +100,13 @@ fun AboutScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     AboutSectionHeading(stringResource(R.string.about_section_developer))
-                    AboutDeveloperCard(
-                        onSponsor = { uriHandler.openUri(GITHUB_SPONSORS_URL) },
-                        onGitHub = { uriHandler.openUri(GITHUB_PROFILE_URL) }
+                    GroupedRowGroup(
+                        listOf({
+                            AboutDeveloperCard(
+                                onSponsor = { uriHandler.openUri(GITHUB_SPONSORS_URL) },
+                                onGitHub = { uriHandler.openUri(GITHUB_PROFILE_URL) }
+                            )
+                        })
                     )
                 }
             }

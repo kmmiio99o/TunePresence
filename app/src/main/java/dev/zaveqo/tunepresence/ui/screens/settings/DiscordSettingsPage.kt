@@ -166,6 +166,24 @@ internal fun DiscordSettingsPage(
         ?.firstOrNull { it.packageName == settings.discordClientPackage }
         ?.label
         ?: settings.discordClientPackage
+    val discordClientRows: List<@Composable () -> Unit> =
+        discordClients.orEmpty().map { client ->
+            {
+                SettingsTile(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = client.label,
+                    subtitle = client.packageName,
+                    onClick = { onDiscordClientChange(client.packageName) },
+                    selected = client.packageName == settings.discordClientPackage,
+                    trailingIcon = {
+                        RadioButton(
+                            selected = client.packageName == settings.discordClientPackage,
+                            onClick = null
+                        )
+                    }
+                )
+            }
+        }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -190,45 +208,49 @@ internal fun DiscordSettingsPage(
             }
             if (discordStatus.authorized) {
                 item {
-                    SettingsGroup {
-                        DiscordAccountRow(
-                            profile = discordProfile,
-                            loading = discordProfileLoading,
-                            loadFailed = discordProfileLoadFailed,
-                            onReauthorize = onAuthorizeDiscord
-                        )
-                    }
+                    SettingsGroup(
+                        listOf({
+                            DiscordAccountRow(
+                                profile = discordProfile,
+                                loading = discordProfileLoading,
+                                loadFailed = discordProfileLoadFailed,
+                                onReauthorize = onAuthorizeDiscord
+                            )
+                        })
+                    )
                 }
             }
             if (!discordStatus.authorized) {
                 item {
-                    SettingsGroup {
-                        SettingsTile(
-                            icon = Icons.AutoMirrored.Rounded.Login,
-                            title = stringResource(R.string.settings_discord_authorize),
-                            subtitle = when {
-                                discordStatus.authorizing ->
-                                    stringResource(R.string.settings_discord_authorizing)
-                                discordStatus.errorMessage != null -> discordStatus.errorMessage
-                                else -> stringResource(R.string.settings_discord_authorize_summary)
-                            },
-                            onClick = onAuthorizeDiscord,
-                            trailingIcon = {
-                                if (discordStatus.authorizing) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(24.dp),
-                                        strokeWidth = 2.dp
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ChevronRight,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                    SettingsGroup(
+                        listOf({
+                            SettingsTile(
+                                icon = Icons.AutoMirrored.Rounded.Login,
+                                title = stringResource(R.string.settings_discord_authorize),
+                                subtitle = when {
+                                    discordStatus.authorizing ->
+                                        stringResource(R.string.settings_discord_authorizing)
+                                    discordStatus.errorMessage != null -> discordStatus.errorMessage
+                                    else -> stringResource(R.string.settings_discord_authorize_summary)
+                                },
+                                onClick = onAuthorizeDiscord,
+                                trailingIcon = {
+                                    if (discordStatus.authorizing) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(24.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ChevronRight,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
-                            }
-                        )
-                    }
+                            )
+                        })
+                    )
                 }
             }
             item {
@@ -269,24 +291,7 @@ internal fun DiscordSettingsPage(
                         text = stringResource(R.string.settings_discord_clients_empty),
                         isError = false
                     )
-                    else -> SettingsGroup {
-                        discordClients.orEmpty().forEachIndexed { index, client ->
-                            if (index > 0) SettingsRowGap()
-                            SettingsTile(
-                                icon = Icons.Rounded.SportsEsports,
-                                title = client.label,
-                                subtitle = client.packageName,
-                                onClick = { onDiscordClientChange(client.packageName) },
-                                selected = client.packageName == settings.discordClientPackage,
-                                trailingIcon = {
-                                    RadioButton(
-                                        selected = client.packageName == settings.discordClientPackage,
-                                        onClick = null
-                                    )
-                                }
-                            )
-                        }
-                    }
+                    else -> SettingsGroup(discordClientRows)
                 }
             }
         }

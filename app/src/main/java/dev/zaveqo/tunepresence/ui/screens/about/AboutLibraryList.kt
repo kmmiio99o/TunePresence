@@ -3,13 +3,14 @@ package dev.zaveqo.tunepresence.ui.screens.about
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.zaveqo.tunepresence.ui.components.GroupedRowGroup
+import dev.zaveqo.tunepresence.ui.components.GroupedRowSurface
 
 internal data class LibraryLicense(
     val name: String,
@@ -32,17 +33,14 @@ private val runtimeLibraries = listOf(
 
 @Composable
 internal fun AboutLibraryList() {
-    Column {
-        runtimeLibraries.forEachIndexed { index, library ->
-            if (index > 0) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                )
+    val libraryRows: List<@Composable () -> Unit> = runtimeLibraries.map { library ->
+        {
+            GroupedRowSurface {
+                LibraryRow(library)
             }
-            LibraryRow(library)
         }
     }
+    GroupedRowGroup(libraryRows)
 }
 
 @Composable

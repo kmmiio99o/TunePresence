@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
+import dev.zaveqo.tunepresence.ui.components.GroupedRowSurface
 import dev.zaveqo.tunepresence.ui.rememberSystemReducedMotionEnabled
 import java.io.IOException
 import org.json.JSONException
@@ -88,10 +89,7 @@ internal fun AboutDeveloperCard(
         }
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large
-    ) {
+    GroupedRowSurface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
