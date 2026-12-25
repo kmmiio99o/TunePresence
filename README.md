@@ -55,6 +55,8 @@ Compose, and Material 3 Expressive.
       <ul>
         <li>Exclude individual media apps from sharing activity.</li>
         <li>Toggle Rich Presence from Settings or the Quick Settings tile.</li>
+        <li>Choose the activity name, artist line, and paused-track behavior.</li>
+        <li>Choose a system, light, or dark theme with optional wallpaper colors.</li>
         <li>Keep listening for media sessions in the background.</li>
       </ul>
     </td>
@@ -132,8 +134,10 @@ Open the project in Android Studio after installing the requirements above, or
 run this command from the repository root:
 
 ```shell
-./gradlew testReleaseUnitTest lintRelease assembleRelease
+./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
 ```
+
+The unit tests run on the host; this command only assembles Release APKs.
 
 ## 🔄 Checks and releases
 
@@ -188,8 +192,9 @@ unsigned APKs if signing secrets are missing.
 
 Android notification-listener access lets TunePresence observe active media
 sessions. When Rich Presence is enabled, supported track metadata and playback
-state are sent to Discord. You can exclude individual media apps, turn off
-paused activity, or disable Rich Presence in Settings.
+state are sent to Discord. In Settings, you can choose the activity name, hide
+the artist line, exclude individual media apps, turn off paused activity, or
+disable Rich Presence.
 
 Notification access is required for song detection. Update notifications are
 optional and only provide alerts when an app update is ready; installation

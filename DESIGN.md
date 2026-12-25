@@ -110,7 +110,7 @@ This is not a TunePresence component token. Use Material text fields for editabl
 **TunePresence-specific expressive components:**
 
 - Use `LoadingIndicator` for a genuine loading task such as discovery of installed media apps; its morphing shapes should not be used as an always-on decoration.
-- Use `LinearWavyProgressIndicator` for a song only when the media session supplies valid duration and position. It is determinate media progress, not an indeterminate loading animation.
+- Use `LinearWavyProgressIndicator` for a song only when the media session supplies valid duration and position. It is determinate media progress, not an indeterminate loading animation. If the player needs wave-phase continuity across pause and resume, an app-owned track may reuse Material's dimensions, stroke, wavelength, and theme colors while managing phase separately.
 - While playback is active, let the determinate value advance and allow the wave to move. When paused, freeze the displayed progress and disable wave motion. When playback has stopped or the timing data is invalid, use the standard static linear presentation or omit timestamps rather than showing stale or invented values.
 - Provide elapsed and total time as text in addition to the visual indicator. Expose meaningful progress semantics to accessibility services.
 
@@ -256,5 +256,5 @@ Material motion is part of interaction feedback and state communication. M3 Expr
 - Keep transitions responsive and interruptible when the underlying state changes again.
 - Use custom motion only for a clear purpose, such as the brief TunePresence launch reveal or a purposeful playback-state change.
 - Observe system animation/reduced-motion settings. In reduced motion, remove continuous wave motion and use a static determinate bar; preserve the information and state change.
-- For the player's `LinearWavyProgressIndicator`, provide actual progress in the `[0, 1]` range. The documented expressive API applies wave motion by default, including in determinate use; set `waveSpeed` to `0.dp` to stop the wave while paused. Do not substitute an indeterminate animation for unknown song progress.
+- For the player's wavy track, provide actual progress in the `[0, 1]` range. Freeze its phase when playback pauses, smoothly flatten its amplitude, and resume from the retained phase; reset phase only for a new track. Setting Material's `waveSpeed` to `0.dp` resets its internal phase, so use app-owned phase state when continuity is required. Reduced motion uses a static determinate bar. Do not substitute an indeterminate animation for unknown song progress.
 - Do not animate layout dimensions continuously or delay interaction until a decorative animation completes.

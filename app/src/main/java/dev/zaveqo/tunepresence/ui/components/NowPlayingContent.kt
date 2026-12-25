@@ -9,18 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.CurrentMedia
 import dev.zaveqo.tunepresence.data.MediaTransportActions
 import dev.zaveqo.tunepresence.ui.rememberSystemReducedMotionEnabled
@@ -110,67 +104,7 @@ internal fun NowPlayingContent(
             onOpenNotificationAccess = onOpenNotificationAccess,
             modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = if (wideLayout) 20.dp else 8.dp),
-            reducedMotion = reducedMotion
+                .padding(vertical = if (wideLayout) 20.dp else 8.dp)
         )
-    }
-}
-
-@Composable
-private fun EmptyPlayerContent(
-    artworkWidth: Dp,
-    notificationAccessEnabled: Boolean,
-    onOpenNotificationAccess: () -> Unit,
-    reducedMotion: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxHeight(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceEvenly
-    ) {
-        AlbumArtwork(
-            bitmap = null,
-            modifier = Modifier
-                .width(artworkWidth)
-                .aspectRatio(1.62f)
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = stringResource(
-                    if (notificationAccessEnabled) {
-                        R.string.nothing_playing
-                    } else {
-                        R.string.onboarding_access_title
-                    }
-                ),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = stringResource(
-                    if (notificationAccessEnabled) {
-                        R.string.play_something
-                    } else {
-                        R.string.onboarding_access_needed
-                    }
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-        if (!notificationAccessEnabled) {
-            Button(
-                onClick = onOpenNotificationAccess,
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(stringResource(R.string.onboarding_open_access))
-            }
-        }
     }
 }

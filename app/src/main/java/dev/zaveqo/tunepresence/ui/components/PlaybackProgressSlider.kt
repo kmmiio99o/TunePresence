@@ -1,11 +1,6 @@
 package dev.zaveqo.tunepresence.ui.components
 
 import android.os.SystemClock
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,12 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
@@ -113,36 +105,19 @@ internal fun PlaybackProgressSlider(
     val playedColor = MaterialTheme.colorScheme.primary
     val sliderColors = SliderDefaults.colors()
     val sliderInteractionSource = remember { MutableInteractionSource() }
-    val shouldAnimateWave = media.isPlaying &&
+    val shouldAnimateWave = progress != null &&
+        progress.positionMs < progress.durationMs &&
+        !isSeeking &&
+        media.isPlaying &&
         media.playbackSpeed.isFinite() &&
-        media.playbackSpeed != 0f
-    val wavelength = WavyProgressIndicatorDefaults.LinearDeterminateWavelength
-    val waveAnimationSpec = if (reducedMotion) {
-        snap<Float>()
-    } else {
-        spring<Float>(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
-    }
-    val waveSpeedAnimationSpec = if (reducedMotion) {
-        snap<Dp>()
-    } else {
-        spring<Dp>(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
-    }
-    val waveAmplitude by animateFloatAsState(
-        targetValue = if (shouldAnimateWave && !reducedMotion) 1f else 0f,
-        animationSpec = waveAnimationSpec,
-        label = "playback-wave-amplitude"
-    )
-    val waveSpeed by animateDpAsState(
-        targetValue = if (shouldAnimateWave && !reducedMotion) wavelength else 0.dp,
-        animationSpec = waveSpeedAnimationSpec,
-        label = "playback-wave-speed"
-    )
+        media.playbackSpeed != 0f &&
+        !reducedMotion
+    val trackKey = listOf(
+        media.sourcePackageName,
+        media.title,
+        media.artist,
+        media.album
+    ).joinToString("\u0000")
 
     fun commitSeek() {
         val currentProgress = progress
@@ -185,14 +160,13 @@ internal fun PlaybackProgressSlider(
                     )
                 },
                 track = { state ->
-                    LinearWavyProgressIndicator(
-                        progress = { state.coercedValueAsFraction },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = playedColor,
-                        trackColor = trackColor,
-                        amplitude = { waveAmplitude },
-                        wavelength = wavelength,
-                        waveSpeed = waveSpeed
+                    PlaybackWaveProgressTrack(
+                        progress = state.coercedValueAsFraction,
+                        isWaving = shouldAnimateWave,
+                        isSeeking = isSeeking,
+                        reducedMotion = reducedMotion,
+                        trackKey = trackKey,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             )

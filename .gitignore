@@ -19,3 +19,7 @@ secrets.properties
 
 # Discord Social SDK is distributed separately under Discord's terms.
 /app/libs/discord_partner_sdk.aar
+
+# agents
+.agents
+.codex
