@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
@@ -107,8 +108,7 @@ private fun onboardingCookieShape(
     val cookieRadius = radiusScale * OnboardingCookieRadius
     val squareRadius = radiusScale * OnboardingSquareRadius
     val morph = completionProgress.coerceIn(0f, 1f)
-
-    for (index in 0..CookiePathPoints) {
+    val points = List(CookiePathPoints) { index ->
         val angle = -PI / 2.0 + 2.0 * PI * index / CookiePathPoints
         val cookieOutline =
             cookieRadius + radiusScale * scallopDepth * cos(angle * CookieLobes).toFloat()
@@ -118,9 +118,29 @@ private fun onboardingCookieShape(
             squareRadius / (absCos.pow(4.5) + absSin.pow(4.5)).pow(1.0 / 4.5)
             ).toFloat()
         val radius = squareOutline + (cookieOutline - squareOutline) * morph
-        val x = centerX + radius * cos(angle).toFloat()
-        val y = centerY + radius * sin(angle).toFloat()
-        if (index == 0) moveTo(x, y) else lineTo(x, y)
+        Offset(
+            x = centerX + radius * cos(angle).toFloat(),
+            y = centerY + radius * sin(angle).toFloat()
+        )
+    }
+
+    val first = points.first()
+    moveTo(first.x, first.y)
+    points.indices.forEach { index ->
+        val previous = points[(index - 1 + points.size) % points.size]
+        val current = points[index]
+        val next = points[(index + 1) % points.size]
+        val afterNext = points[(index + 2) % points.size]
+        val control1 = current + (next - previous) / 6f
+        val control2 = next - (afterNext - current) / 6f
+        cubicTo(
+            control1.x,
+            control1.y,
+            control2.x,
+            control2.y,
+            next.x,
+            next.y
+        )
     }
     close()
 }

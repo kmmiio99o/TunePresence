@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -105,15 +106,10 @@ internal fun OnboardingNavigation(
 
 @Composable
 private fun OnboardingBackButton(onClick: () -> Unit) {
-    val buttonInteractionSource = remember { MutableInteractionSource() }
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.size(60.dp),
-        shape = rememberPressMorphButtonShape(
-            interactionSource = buttonInteractionSource,
-            restingCornerRadius = 28.dp
-        ),
-        interactionSource = buttonInteractionSource,
+        shape = CircleShape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
     ) {
         Icon(

@@ -9,6 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
@@ -16,7 +17,8 @@ import androidx.compose.ui.unit.dp
 fun IconBubble(
     icon: ImageVector,
     selected: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(16.dp)
 ) {
     Surface(
         modifier = modifier.size(44.dp),
@@ -25,7 +27,7 @@ fun IconBubble(
         } else {
             MaterialTheme.colorScheme.primaryContainer
         },
-        shape = RoundedCornerShape(16.dp)
+        shape = shape
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(

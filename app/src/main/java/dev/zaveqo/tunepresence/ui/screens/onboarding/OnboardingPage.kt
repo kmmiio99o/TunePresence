@@ -6,8 +6,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -125,58 +128,64 @@ internal fun OnboardingPage(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = 12.dp, bottom = 8.dp)
-            .animateContentSize(
-                if (reducedMotion) snap() else spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = 360f
-                )
-            ),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        OnboardingCookieIcon(
-            reducedMotion = reducedMotion || !isCurrentPage,
-            size = 116.dp,
-            icon = icon,
-            completed = completed,
-            subtleCookie = page == 0,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.scale(iconScale.value)
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 38.sp
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(top = 12.dp, bottom = 8.dp)
+                .animateContentSize(
+                    if (reducedMotion) snap() else spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = 360f
+                    )
+                ),
+            verticalArrangement = Arrangement.spacedBy(
+                18.dp,
+                alignment = Alignment.CenterVertically
             )
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        ) {
+            OnboardingCookieIcon(
+                reducedMotion = reducedMotion || !isCurrentPage,
+                size = 116.dp,
+                icon = icon,
+                completed = completed,
+                subtleCookie = page == 0,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.scale(iconScale.value)
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 38.sp
+                )
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            OnboardingPageActions(
+                page = page,
+                reducedMotion = reducedMotion,
+                notificationAccessEnabled = notificationAccessEnabled,
+                updateNotificationsEnabled = updateNotificationsEnabled,
+                discordAuthorized = discordAuthorized,
+                discordAuthorizing = discordAuthorizing,
+                discordErrorMessage = discordErrorMessage,
+                batteryOptimizationDisabled = batteryOptimizationDisabled,
+                isHuaweiDevice = isHuaweiDevice,
+                onOpenNotificationAccess = onOpenNotificationAccess,
+                onManageUpdateNotifications = onManageUpdateNotifications,
+                onAuthorizeDiscord = onAuthorizeDiscord,
+                onOpenHuaweiSettings = onOpenHuaweiSettings,
+                onOpenBatterySettings = onOpenBatterySettings
             )
         }
-
-        OnboardingPageActions(
-            page = page,
-            reducedMotion = reducedMotion,
-            notificationAccessEnabled = notificationAccessEnabled,
-            updateNotificationsEnabled = updateNotificationsEnabled,
-            discordAuthorized = discordAuthorized,
-            discordAuthorizing = discordAuthorizing,
-            discordErrorMessage = discordErrorMessage,
-            batteryOptimizationDisabled = batteryOptimizationDisabled,
-            isHuaweiDevice = isHuaweiDevice,
-            onOpenNotificationAccess = onOpenNotificationAccess,
-            onManageUpdateNotifications = onManageUpdateNotifications,
-            onAuthorizeDiscord = onAuthorizeDiscord,
-            onOpenHuaweiSettings = onOpenHuaweiSettings,
-            onOpenBatterySettings = onOpenBatterySettings
-        )
     }
 }

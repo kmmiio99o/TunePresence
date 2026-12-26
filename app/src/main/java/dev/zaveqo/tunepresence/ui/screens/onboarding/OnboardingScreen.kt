@@ -12,12 +12,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -104,86 +107,91 @@ fun OnboardingScreen(
                 )
         }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = 600.dp)
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                IconBubble(
-                    icon = Icons.Rounded.GraphicEq,
-                    selected = true,
-                    modifier = brandMarkModifier
-                )
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                    IconBubble(
+                        icon = Icons.Rounded.GraphicEq,
+                        selected = true,
+                        modifier = brandMarkModifier,
+                        shape = RoundedCornerShape(12.dp)
                     )
-                    Text(
-                        text = stringResource(
-                            R.string.onboarding_progress,
-                            pagerState.currentPage + 1
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.onboarding_progress,
+                                pagerState.currentPage + 1
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                LinearProgressIndicator(
+                    progress = { progress.value },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
+
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.weight(1f),
+                    userScrollEnabled = false,
+                    beyondViewportPageCount = 1
+                ) { page ->
+                    OnboardingPage(
+                        page = page,
+                        isCurrentPage = pagerState.currentPage == page,
+                        reducedMotion = reducedMotion,
+                        notificationAccessEnabled = notificationAccessEnabled,
+                        updateNotificationsEnabled = updateNotificationsEnabled,
+                        discordAuthorized = discordAuthorized,
+                        discordAuthorizing = discordAuthorizing,
+                        discordErrorMessage = discordErrorMessage,
+                        batteryOptimizationDisabled = batteryOptimizationDisabled,
+                        isHuaweiDevice = isHuaweiDevice,
+                        onOpenNotificationAccess = onOpenNotificationAccess,
+                        onManageUpdateNotifications = onManageUpdateNotifications,
+                        onAuthorizeDiscord = onAuthorizeDiscord,
+                        onOpenHuaweiSettings = onOpenHuaweiSettings,
+                        onOpenBatterySettings = onOpenBatterySettings
                     )
                 }
-            }
 
-            LinearProgressIndicator(
-                progress = { progress.value },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-            )
-
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.weight(1f),
-                userScrollEnabled = false,
-                beyondViewportPageCount = 1
-            ) { page ->
-                OnboardingPage(
-                    page = page,
-                    isCurrentPage = pagerState.currentPage == page,
-                    reducedMotion = reducedMotion,
+                OnboardingNavigation(
+                    currentPage = pagerState.currentPage,
                     notificationAccessEnabled = notificationAccessEnabled,
-                    updateNotificationsEnabled = updateNotificationsEnabled,
                     discordAuthorized = discordAuthorized,
-                    discordAuthorizing = discordAuthorizing,
-                    discordErrorMessage = discordErrorMessage,
-                    batteryOptimizationDisabled = batteryOptimizationDisabled,
-                    isHuaweiDevice = isHuaweiDevice,
-                    onOpenNotificationAccess = onOpenNotificationAccess,
-                    onManageUpdateNotifications = onManageUpdateNotifications,
-                    onAuthorizeDiscord = onAuthorizeDiscord,
-                    onOpenHuaweiSettings = onOpenHuaweiSettings,
-                    onOpenBatterySettings = onOpenBatterySettings
+                    reducedMotion = reducedMotion,
+                    onBack = { navigateToPage(pagerState.currentPage - 1) },
+                    onNext = { navigateToPage(pagerState.currentPage + 1) },
+                    onComplete = onComplete
                 )
             }
-
-            OnboardingNavigation(
-                currentPage = pagerState.currentPage,
-                notificationAccessEnabled = notificationAccessEnabled,
-                discordAuthorized = discordAuthorized,
-                reducedMotion = reducedMotion,
-                onBack = { navigateToPage(pagerState.currentPage - 1) },
-                onNext = { navigateToPage(pagerState.currentPage + 1) },
-                onComplete = onComplete
-            )
         }
     }
 }

@@ -92,20 +92,21 @@ internal fun OnboardingPageActions(
             }
         }
         2 -> {
-            OnboardingNote(
-                icon = if (discordAuthorized) Icons.Rounded.CheckCircle
-                else Icons.AutoMirrored.Rounded.Login,
-                text = when {
-                    discordAuthorized ->
-                        stringResource(R.string.settings_discord_authorized_summary)
-                    discordAuthorizing ->
-                        stringResource(R.string.settings_discord_authorizing)
-                    !discordErrorMessage.isNullOrBlank() -> discordErrorMessage
-                    else -> stringResource(R.string.onboarding_discord_required)
-                },
-                emphasized = discordAuthorized,
-                reducedMotion = reducedMotion
-            )
+            val statusMessage = when {
+                discordAuthorized ->
+                    stringResource(R.string.settings_discord_authorized_summary)
+                !discordErrorMessage.isNullOrBlank() -> discordErrorMessage
+                else -> null
+            }
+            statusMessage?.let { message ->
+                OnboardingNote(
+                    icon = if (discordAuthorized) Icons.Rounded.CheckCircle
+                    else Icons.AutoMirrored.Rounded.Login,
+                    text = message,
+                    emphasized = discordAuthorized,
+                    reducedMotion = reducedMotion
+                )
+            }
             if (!discordAuthorized) {
                 FilledTonalButton(
                     onClick = onAuthorizeDiscord,
@@ -251,7 +252,7 @@ private fun OnboardingNote(
         ) { (currentIcon, currentText) ->
             Row(
                 modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Icon(
@@ -260,7 +261,7 @@ private fun OnboardingNote(
                     tint = if (emphasized) {
                         MaterialTheme.colorScheme.onSecondaryContainer
                     } else {
-                        MaterialTheme.colorScheme.primary
+                        MaterialTheme.colorScheme.onSurface
                     },
                     modifier = Modifier.size(22.dp)
                 )
