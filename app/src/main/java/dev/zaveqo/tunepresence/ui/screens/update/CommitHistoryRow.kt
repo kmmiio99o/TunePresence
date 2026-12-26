@@ -4,7 +4,6 @@ import android.text.format.DateUtils
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,14 +24,12 @@ import dev.zaveqo.tunepresence.integration.github.GitHubCommit
 
 @Composable
 internal fun CommitHistoryRow(
-    commit: GitHubCommit,
-    onClick: () -> Unit
+    commit: GitHubCommit
 ) {
     val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically

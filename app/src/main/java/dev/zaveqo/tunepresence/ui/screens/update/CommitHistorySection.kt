@@ -181,11 +181,10 @@ internal fun CommitHistorySection() {
                 GroupedRowGroup(
                     state.commits.map { commit ->
                         {
-                            GroupedRowSurface {
-                                CommitHistoryRow(
-                                    commit = commit,
-                                    onClick = { selectedCommit = commit }
-                                )
+                            GroupedRowSurface(
+                                onClick = { selectedCommit = commit }
+                            ) {
+                                CommitHistoryRow(commit = commit)
                             }
                         }
                     }
