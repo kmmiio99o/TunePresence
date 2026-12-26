@@ -4,21 +4,30 @@ import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.AppSettings
@@ -56,22 +65,6 @@ internal fun AppearanceSettingsPage(
     modifier: Modifier = Modifier
 ) {
     val dynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val themeModeRows: List<@Composable () -> Unit> = ThemeMode.entries.map { mode ->
-        {
-            SettingsTile(
-                icon = Icons.Rounded.Palette,
-                title = stringResource(mode.labelResource()),
-                onClick = { onThemeModeChange(mode) },
-                selected = settings.themeMode == mode,
-                trailingIcon = {
-                    RadioButton(
-                        selected = settings.themeMode == mode,
-                        onClick = null
-                    )
-                }
-            )
-        }
-    }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -100,7 +93,10 @@ internal fun AppearanceSettingsPage(
                 )
             }
             item {
-                SettingsGroup(themeModeRows)
+                ThemeModeButtonGroup(
+                    selected = settings.themeMode,
+                    onSelect = onThemeModeChange
+                )
             }
             item {
                 SettingsGroup(
@@ -120,6 +116,51 @@ internal fun AppearanceSettingsPage(
                             enabled = dynamicColorSupported
                         )
                     })
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ThemeModeButtonGroup(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(
+            ButtonGroupDefaults.ConnectedSpaceBetween,
+            Alignment.CenterHorizontally
+        )
+    ) {
+        ThemeMode.entries.forEachIndexed { index, mode ->
+            ToggleButton(
+                checked = selected == mode,
+                onCheckedChange = { if (it) onSelect(mode) },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .semantics { role = Role.RadioButton },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    ThemeMode.entries.lastIndex ->
+                        ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                colors = ToggleButtonDefaults.colors(
+                    containerColor = colors.surfaceContainerHigh,
+                    contentColor = colors.onSurfaceVariant,
+                    checkedContainerColor = colors.primary,
+                    checkedContentColor = colors.onPrimary
+                )
+            ) {
+                Text(
+                    text = stringResource(mode.labelResource()),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center
                 )
             }
         }

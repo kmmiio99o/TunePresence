@@ -129,7 +129,7 @@
     <string name="settings_discord_authorizing">Oczekiwanie na Discorda…</string>
     <string name="settings_discord_profile_unavailable">Nie udało się wczytać profilu Discord. Dotknij, aby połączyć ponownie.</string>
     <string name="settings_excluded_apps">Wykluczone aplikacje muzyczne</string>
-    <string name="settings_excluded_apps_summary">Udostępnianie muzyki jest domyślnie włączone dla wszystkich aplikacji z listy. Wyłącz aplikację, aby ją wykluczyć.</string>
+    <string name="settings_excluded_apps_summary">Zaznacz aplikację, aby wykluczyć jej aktywność muzyczną z Discorda.</string>
     <string name="settings_media_apps_note">Aplikacje są wykrywane na podstawie usług Android Media Browser i Media3 Session. Inne integracje mogą nie być widoczne.</string>
     <string name="settings_app_allowed">Widoczna na Discordzie</string>
     <string name="settings_app_excluded">Ukryta na Discordzie</string>

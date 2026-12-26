@@ -174,7 +174,6 @@ private fun SettingsStatusMark(
     Icon(
         imageVector = if (enabled) Icons.Rounded.Check else Icons.Rounded.ChevronRight,
         contentDescription = null,
-        tint = if (enabled) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant
+        tint = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

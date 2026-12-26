@@ -129,7 +129,7 @@
     <string name="settings_discord_authorizing">Warte auf Discord…</string>
     <string name="settings_discord_profile_unavailable">Dein Discord-Profil konnte nicht geladen werden. Tippe, um dich erneut zu verbinden.</string>
     <string name="settings_excluded_apps">Ausgeschlossene Musik-Apps</string>
-    <string name="settings_excluded_apps_summary">Musikaktivitäten aller Apps in der Liste werden standardmäßig geteilt. Deaktiviere eine App, um sie auszuschließen.</string>
+    <string name="settings_excluded_apps_summary">Aktiviere das Kontrollkästchen einer App, um ihre Musikaktivität nicht mehr auf Discord zu teilen.</string>
     <string name="settings_media_apps_note">Apps werden anhand von Android-Media-Browser- und Media3-Session-Diensten erkannt. Andere Integrationen werden möglicherweise nicht angezeigt.</string>
     <string name="settings_app_allowed">Auf Discord sichtbar</string>
     <string name="settings_app_excluded">Auf Discord verborgen</string>

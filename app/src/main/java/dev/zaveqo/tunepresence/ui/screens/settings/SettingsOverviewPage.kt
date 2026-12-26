@@ -76,7 +76,6 @@ internal fun SettingsOverviewPage(
                                 R.string.settings_presence_summary_off
                             }
                         ),
-                        selected = settings.presenceEnabled,
                         onClick = onOpenPresence
                     )
                 }))
@@ -97,7 +96,6 @@ internal fun SettingsOverviewPage(
                                     R.string.settings_discord_summary_not_connected
                                 }
                             ),
-                            selected = discordStatus.authorized,
                             onClick = onOpenDiscord
                         )
                     },
@@ -123,7 +121,6 @@ internal fun SettingsOverviewPage(
                                     R.string.settings_access_overview_attention
                                 }
                             ),
-                            selected = notificationAccessEnabled,
                             onClick = onOpenAccess
                         )
                     }
@@ -141,7 +138,6 @@ internal fun SettingsOverviewPage(
                             subtitle = updateVersionName?.let {
                                 stringResource(R.string.about_update_available, it)
                             } ?: stringResource(R.string.settings_updates_summary),
-                            selected = updateVersionName != null,
                             onClick = onOpenUpdates
                         )
                     },

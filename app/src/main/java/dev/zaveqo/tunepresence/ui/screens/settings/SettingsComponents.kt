@@ -1,18 +1,21 @@
 package dev.zaveqo.tunepresence.ui.screens.settings
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -62,9 +65,17 @@ internal fun SettingsSectionHeader(text: String) {
 internal fun SettingsRowSurface(
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    selected: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    GroupedRowSurface(color = color, modifier = modifier, content = content)
+    GroupedRowSurface(
+        color = color,
+        modifier = modifier,
+        selected = selected,
+        onClick = onClick,
+        content = content
+    )
 }
 
 @Composable
@@ -103,45 +114,49 @@ internal fun SettingsSwitchTile(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     SettingsRowSurface(
-        modifier = Modifier.alpha(if (enabled) 1f else 0.38f)
+        modifier = Modifier.alpha(if (enabled) 1f else 0.38f),
+        onClick = if (enabled) ({ onCheckedChange(!checked) }) else null,
+        selected = checked
     ) {
-        ListItem(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(enabled = enabled) {
-                    onCheckedChange(!checked)
-                },
-            leadingContent = {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (checked) colorScheme.primary else colorScheme.onSurfaceVariant
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .size(28.dp),
+                tint = colorScheme.onSurfaceVariant
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium
                 )
-            },
-            supportingContent = {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurfaceVariant
                 )
-            },
-            trailingContent = {
-                Switch(
-                    checked = checked,
-                    onCheckedChange = onCheckedChange,
-                    enabled = enabled,
-                    modifier = Modifier.semantics {
-                        contentDescription = title
-                    }
-                )
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = colorScheme.onSurface,
-                fontWeight = FontWeight.Medium
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled,
+                modifier = Modifier.semantics {
+                    contentDescription = title
+                }
             )
         }
     }

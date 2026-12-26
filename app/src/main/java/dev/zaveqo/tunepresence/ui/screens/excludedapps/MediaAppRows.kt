@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,15 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.InstalledMediaApp
+import dev.zaveqo.tunepresence.ui.components.ExpressiveCheckbox
 import dev.zaveqo.tunepresence.ui.components.GroupedRowSurface
+import dev.zaveqo.tunepresence.ui.components.GroupedRowPosition
 import dev.zaveqo.tunepresence.ui.components.IconBubble
-import dev.zaveqo.tunepresence.ui.components.groupedRowShape
 
 @Composable
 internal fun MediaAppsMessage(message: String) {
@@ -64,7 +62,8 @@ internal fun MediaAppRow(
     val allowed = !excluded
     GroupedRowSurface(
         onClick = { onPackageExcludedChange(app.packageName, allowed) },
-        shape = groupedRowShape(rowIndex, rowCount)
+        position = GroupedRowPosition(rowIndex, rowCount),
+        selected = excluded
     ) {
         Row(
             modifier = Modifier
@@ -81,7 +80,7 @@ internal fun MediaAppRow(
                         .size(48.dp)
                         .clip(RoundedCornerShape(15.dp))
                 )
-            } ?: IconBubble(icon = Icons.Rounded.MusicNote, selected = allowed)
+            } ?: IconBubble(icon = Icons.Rounded.MusicNote, selected = false)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -101,12 +100,11 @@ internal fun MediaAppRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(
-                checked = allowed,
-                onCheckedChange = { onPackageExcludedChange(app.packageName, !it) },
-                modifier = Modifier.semantics {
-                    contentDescription = app.label
-                }
+            ExpressiveCheckbox(
+                checked = excluded,
+                contentDescription = app.label,
+                onCheckedChange = { onPackageExcludedChange(app.packageName, it) },
+                modifier = Modifier.align(Alignment.CenterVertically)
             )
         }
     }

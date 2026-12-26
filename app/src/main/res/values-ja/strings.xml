@@ -129,7 +129,7 @@
     <string name="settings_discord_authorizing">Discordを待っています…</string>
     <string name="settings_discord_profile_unavailable">Discordプロフィールを読み込めませんでした。タップして再接続してください。</string>
     <string name="settings_excluded_apps">共有しない音楽アプリ</string>
-    <string name="settings_excluded_apps_summary">一覧のアプリはすべて、初期設定で音楽アクティビティを共有します。共有を止めるにはアプリをオフにします。</string>
+    <string name="settings_excluded_apps_summary">アプリにチェックを入れると、その音楽アクティビティはDiscordに共有されません。</string>
     <string name="settings_media_apps_note">Android Media Browser と Media3 Session のサービスからアプリを検出します。別の連携方式を使うアプリは表示されない場合があります。</string>
     <string name="settings_app_allowed">Discordに表示</string>
     <string name="settings_app_excluded">Discordに非表示</string>

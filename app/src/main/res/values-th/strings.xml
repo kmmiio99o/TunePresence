@@ -129,7 +129,7 @@
     <string name="settings_discord_authorizing">กำลังรอ Discord…</string>
     <string name="settings_discord_profile_unavailable">โหลดโปรไฟล์ Discord ไม่ได้ แตะเพื่อเชื่อมต่ออีกครั้ง</string>
     <string name="settings_excluded_apps">แอปเพลงที่ไม่ต้องการแชร์</string>
-    <string name="settings_excluded_apps_summary">ทุกแอปในรายการจะแชร์กิจกรรมเพลงโดยค่าเริ่มต้น ปิดแอปเพื่อยกเว้น</string>
+    <string name="settings_excluded_apps_summary">เลือกแอปในช่องทำเครื่องหมายเพื่อไม่แชร์กิจกรรมเพลงบน Discord</string>
     <string name="settings_media_apps_note">ค้นหาแอปผ่านบริการ Android Media Browser และ Media3 Session แอปที่ใช้การเชื่อมต่อแบบอื่นอาจไม่แสดง</string>
     <string name="settings_app_allowed">แสดงบน Discord</string>
     <string name="settings_app_excluded">ซ่อนจาก Discord</string>

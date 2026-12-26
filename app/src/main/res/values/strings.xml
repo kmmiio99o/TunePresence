@@ -90,7 +90,7 @@
     <string name="settings_appearance_summary">%1$s theme · Choose how TunePresence uses color.</string>
     <string name="settings_appearance_page_summary">Match your system, choose a light or dark theme, and optionally use wallpaper colors.</string>
     <string name="settings_theme_title">Theme</string>
-    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_color_title">Wallpaper colors</string>
@@ -126,7 +126,7 @@
     <string name="settings_discord_authorizing">Waiting for Discord…</string>
     <string name="settings_discord_profile_unavailable">Couldn’t load your Discord profile. Tap to reconnect.</string>
     <string name="settings_excluded_apps">Excluded music apps</string>
-    <string name="settings_excluded_apps_summary">Music activity is enabled for every listed app by default. Switch an app off to exclude it.</string>
+    <string name="settings_excluded_apps_summary">Check an app to exclude its music activity from Discord.</string>
     <string name="settings_media_apps_note">Apps are found through Android media browser and Media3 session services. Apps using other integrations may not appear.</string>
     <string name="settings_app_allowed">Shown on Discord</string>
     <string name="settings_app_excluded">Hidden from Discord</string>

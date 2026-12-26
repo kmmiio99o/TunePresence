@@ -129,7 +129,7 @@
     <string name="settings_discord_authorizing">Discord 인증을 기다리는 중…</string>
     <string name="settings_discord_profile_unavailable">Discord 프로필을 불러오지 못했어요. 탭해서 다시 연결해 주세요.</string>
     <string name="settings_excluded_apps">공유하지 않을 음악 앱</string>
-    <string name="settings_excluded_apps_summary">목록의 모든 앱은 기본적으로 음악 활동을 공유합니다. 앱을 끄면 공유에서 제외돼요.</string>
+    <string name="settings_excluded_apps_summary">앱을 체크하면 해당 앱의 음악 활동을 Discord에 공유하지 않아요.</string>
     <string name="settings_media_apps_note">Android Media Browser 및 Media3 Session 서비스로 앱을 찾습니다. 다른 방식으로 연동하는 앱은 표시되지 않을 수 있어요.</string>
     <string name="settings_app_allowed">Discord에 표시</string>
     <string name="settings_app_excluded">Discord에서 숨김</string>

@@ -129,7 +129,7 @@
     <string name="settings_discord_authorizing">En attente de Discord…</string>
     <string name="settings_discord_profile_unavailable">Impossible de charger votre profil Discord. Touchez pour vous reconnecter.</string>
     <string name="settings_excluded_apps">Applications musicales exclues</string>
-    <string name="settings_excluded_apps_summary">Le partage est activé par défaut pour toutes les applications de la liste. Désactivez une application pour l’exclure.</string>
+    <string name="settings_excluded_apps_summary">Cochez une application pour exclure son activité musicale de Discord.</string>
     <string name="settings_media_apps_note">Les applications sont détectées via les services Android Media Browser et Media3 Session. D’autres intégrations peuvent ne pas apparaître.</string>
     <string name="settings_app_allowed">Visible sur Discord</string>
     <string name="settings_app_excluded">Masquée sur Discord</string>
