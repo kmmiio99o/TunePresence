@@ -27,6 +27,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -156,7 +157,7 @@ fun TunePresenceApp(
             if (!reducedMotion) {
                 aboutBackProgress.animateTo(
                     0f,
-                    tween(250, easing = LinearOutSlowInEasing)
+                    tween(260, easing = FastOutSlowInEasing)
                 )
             }
         }
@@ -195,7 +196,7 @@ fun TunePresenceApp(
             if (reducedMotion) {
                 aboutBackProgress.snapTo(1f)
             } else {
-                aboutBackProgress.animateTo(1f, tween(180, easing = FastOutLinearInEasing))
+                aboutBackProgress.animateTo(1f, tween(260, easing = FastOutSlowInEasing))
             }
             showingAbout = false
             showingUpdates = false
@@ -227,7 +228,7 @@ fun TunePresenceApp(
             if (!reducedMotion) {
                 aboutBackProgress.animateTo(
                     0f,
-                    tween(250, easing = LinearOutSlowInEasing)
+                    tween(260, easing = FastOutSlowInEasing)
                 )
             }
         }
@@ -242,7 +243,7 @@ fun TunePresenceApp(
             if (!reducedMotion) {
                 aboutBackProgress.animateTo(
                     0f,
-                    tween(250, easing = LinearOutSlowInEasing)
+                    tween(260, easing = FastOutSlowInEasing)
                 )
             }
         }
@@ -253,7 +254,7 @@ fun TunePresenceApp(
             if (reducedMotion) {
                 aboutBackProgress.snapTo(1f)
             } else {
-                aboutBackProgress.animateTo(1f, tween(180, easing = FastOutLinearInEasing))
+                aboutBackProgress.animateTo(1f, tween(260, easing = FastOutSlowInEasing))
             }
             showingAbout = false
             showingUpdates = false
@@ -270,7 +271,7 @@ fun TunePresenceApp(
             if (!reducedMotion) {
                 aboutBackProgress.animateTo(
                     0f,
-                    tween(250, easing = LinearOutSlowInEasing)
+                    tween(260, easing = FastOutSlowInEasing)
                 )
             }
         }
@@ -453,11 +454,15 @@ fun TunePresenceApp(
                                             onOpenUpdates = ::openUpdates,
                                             modifier = Modifier.fillMaxSize()
                                         )
-                                        val settingsSubpageModifier = Modifier
+                                        val subpageModifier = Modifier
                                             .fillMaxSize()
                                             .graphicsLayer {
-                                                translationX =
-                                                    size.width * aboutBackProgress.value
+                                                val progress = if (reducedMotion) {
+                                                    0f
+                                                } else {
+                                                    aboutBackProgress.value
+                                                }
+                                                translationX = size.width * progress
                                             }
                                         when (settingsSubpage) {
                                             SettingsSubpage.PRESENCE -> PresenceSettingsScreen(
@@ -473,7 +478,7 @@ fun TunePresenceApp(
                                                     AppSettingsStore::setActivityNameMode,
                                                 onActivityNameSave =
                                                     AppSettingsStore::setActivityName,
-                                                modifier = settingsSubpageModifier
+                                                modifier = subpageModifier
                                             )
                                             SettingsSubpage.DISCORD -> DiscordSettingsScreen(
                                                 settings = settings,
@@ -483,7 +488,7 @@ fun TunePresenceApp(
                                                     DiscordPresencePublisher::setDiscordClientPackage,
                                                 onAuthorizeDiscord =
                                                     DiscordPresencePublisher::authorize,
-                                                modifier = settingsSubpageModifier
+                                                modifier = subpageModifier
                                             )
                                             SettingsSubpage.APPEARANCE -> AppearanceSettingsScreen(
                                                 settings = settings,
@@ -492,7 +497,7 @@ fun TunePresenceApp(
                                                     AppSettingsStore::setThemeMode,
                                                 onDynamicColorChange =
                                                     AppSettingsStore::setDynamicColor,
-                                                modifier = settingsSubpageModifier
+                                                modifier = subpageModifier
                                             )
                                             SettingsSubpage.ACCESS -> AccessSettingsScreen(
                                                 onBack = ::closeSettingsSubpage,
@@ -512,19 +517,14 @@ fun TunePresenceApp(
                                                     ::manageUpdateNotifications,
                                                 onOpenHuaweiSettings = ::openHuaweiLaunchSettings,
                                                 onOpenBatterySettings = ::openBatterySettings,
-                                                modifier = settingsSubpageModifier
+                                                modifier = subpageModifier
                                             )
                                             null -> Unit
                                         }
                                         if (showingAbout) {
                                             AboutScreen(
                                                 onBack = ::closeSettingsSubpage,
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .graphicsLayer {
-                                                        translationX =
-                                                            size.width * aboutBackProgress.value
-                                                    }
+                                                modifier = subpageModifier
                                             )
                                         }
                                         if (showingUpdates) {
@@ -539,12 +539,7 @@ fun TunePresenceApp(
                                                         onUpdateNotificationActionHandled(handled)
                                                     }
                                                 },
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .graphicsLayer {
-                                                        translationX =
-                                                            size.width * aboutBackProgress.value
-                                                    }
+                                                modifier = subpageModifier
                                             )
                                         }
                                     }
