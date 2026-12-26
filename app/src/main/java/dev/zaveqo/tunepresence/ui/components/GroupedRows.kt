@@ -1,46 +1,56 @@
 package dev.zaveqo.tunepresence.ui.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import dev.zaveqo.tunepresence.ui.rememberSystemReducedMotionEnabled
 
-private val LocalGroupedRowShape = compositionLocalOf<Shape?> { null }
+internal data class GroupedRowPosition(
+    val index: Int,
+    val count: Int
+)
 
-private val GroupOuter = 28.dp
+private val LocalGroupedRowPosition = compositionLocalOf<GroupedRowPosition?> { null }
+
+private val GroupOuter = 24.dp
 private val GroupInner = 6.dp
-
-internal fun groupedRowShape(index: Int, count: Int): Shape = when {
-    count == 1 -> RoundedCornerShape(GroupOuter)
-    index == 0 -> RoundedCornerShape(GroupOuter, GroupOuter, GroupInner, GroupInner)
-    index == count - 1 -> RoundedCornerShape(GroupInner, GroupInner, GroupOuter, GroupOuter)
-    else -> RoundedCornerShape(GroupInner)
-}
 
 @Composable
 internal fun GroupedRowGroup(items: List<@Composable () -> Unit>) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         items.forEachIndexed { index, item ->
             CompositionLocalProvider(
-                LocalGroupedRowShape provides groupedRowShape(index, items.size)
+                LocalGroupedRowPosition provides GroupedRowPosition(index, items.size)
             ) {
                 item()
             }
@@ -52,13 +62,33 @@ internal fun GroupedRowGroup(items: List<@Composable () -> Unit>) {
 internal fun GroupedRowSurface(
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
     modifier: Modifier = Modifier,
-    shape: Shape? = null,
+    position: GroupedRowPosition? = null,
+    selected: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val rowShape = shape ?: LocalGroupedRowShape.current
-    val resolvedShape = rowShape ?: MaterialTheme.shapes.large
-    val shadowElevation = if (rowShape != null) 0.dp else 1.dp
+    val rowPosition = position ?: LocalGroupedRowPosition.current ?: GroupedRowPosition(0, 1)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val focused by interactionSource.collectIsFocusedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val reducedMotion = rememberSystemReducedMotionEnabled()
+    val stateShape = selected || pressed || focused || hovered
+    val animatedInnerCorner by animateDpAsState(
+        targetValue = if (stateShape) GroupOuter else GroupInner,
+        animationSpec = if (reducedMotion) {
+            snap()
+        } else {
+            MaterialTheme.motionScheme.fastSpatialSpec()
+        },
+        label = "grouped-row-corner-radius"
+    )
+    val resolvedShape = groupedRowShape(rowPosition, animatedInnerCorner)
+    val shadowElevation = if (position != null || LocalGroupedRowPosition.current != null) {
+        0.dp
+    } else {
+        1.dp
+    }
 
     if (onClick == null) {
         Surface(
@@ -75,11 +105,27 @@ internal fun GroupedRowSurface(
             modifier = modifier.fillMaxWidth(),
             color = color,
             shape = resolvedShape,
-            shadowElevation = shadowElevation
+            shadowElevation = shadowElevation,
+            interactionSource = interactionSource
         ) {
             content()
         }
     }
+}
+
+private fun groupedRowShape(
+    position: GroupedRowPosition,
+    innerCorner: Dp
+): Shape {
+    val isSingle = position.count == 1
+    val isFirst = position.index == 0
+    val isLast = position.index == position.count - 1
+    return RoundedCornerShape(
+        topStart = if (isSingle || isFirst) GroupOuter else innerCorner,
+        topEnd = if (isSingle || isFirst) GroupOuter else innerCorner,
+        bottomEnd = if (isSingle || isLast) GroupOuter else innerCorner,
+        bottomStart = if (isSingle || isLast) GroupOuter else innerCorner
+    )
 }
 
 @Composable
@@ -89,6 +135,7 @@ internal fun GroupedActionRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: ImageVector? = null,
+    leadingContent: (@Composable () -> Unit)? = null,
     selected: Boolean = false,
     trailingContent: @Composable () -> Unit = {
         Icon(
@@ -98,38 +145,48 @@ internal fun GroupedActionRow(
         )
     }
 ) {
-    GroupedRowSurface(modifier = modifier) {
-        ListItem(
+    GroupedRowSurface(
+        modifier = modifier,
+        selected = selected,
+        onClick = onClick
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick),
-            leadingContent = icon?.let {
-                {
-                    Icon(
-                        imageVector = it,
-                        contentDescription = null,
-                        tint = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            supportingContent = subtitle?.takeIf(String::isNotBlank)?.let { supportingText ->
-                {
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when {
+                leadingContent != null -> leadingContent()
+                icon != null -> Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .size(28.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                subtitle?.takeIf(String::isNotBlank)?.let { supportingText ->
                     Text(
                         text = supportingText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            },
-            trailingContent = trailingContent,
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium
-            )
+            }
+            trailingContent()
         }
     }
 }
