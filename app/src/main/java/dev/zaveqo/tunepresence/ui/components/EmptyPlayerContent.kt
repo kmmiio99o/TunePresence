@@ -2,11 +2,9 @@ package dev.zaveqo.tunepresence.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -20,7 +18,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.zaveqo.tunepresence.R
@@ -28,7 +25,6 @@ import dev.zaveqo.tunepresence.ui.theme.TunePresenceDisplayFont
 
 @Composable
 internal fun EmptyPlayerContent(
-    artworkWidth: Dp,
     notificationAccessEnabled: Boolean,
     onOpenNotificationAccess: () -> Unit,
     modifier: Modifier = Modifier
@@ -40,9 +36,7 @@ internal fun EmptyPlayerContent(
     ) {
         AlbumArtwork(
             bitmap = null,
-            modifier = Modifier
-                .width(artworkWidth)
-                .aspectRatio(1.62f)
+            modifier = Modifier.weight(1f, fill = false)
         )
         Column(
             modifier = Modifier

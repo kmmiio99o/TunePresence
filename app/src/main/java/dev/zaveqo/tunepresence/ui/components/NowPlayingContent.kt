@@ -3,12 +3,9 @@ package dev.zaveqo.tunepresence.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,7 +20,6 @@ import dev.zaveqo.tunepresence.ui.rememberSystemReducedMotionEnabled
 internal fun NowPlayingContent(
     media: CurrentMedia,
     mediaControls: MediaTransportActions?,
-    artworkWidth: Dp,
     wideLayout: Boolean,
     notificationAccessEnabled: Boolean,
     onOpenNotificationAccess: () -> Unit,
@@ -34,25 +30,22 @@ internal fun NowPlayingContent(
     val identity = artworkIdentity(media)
     val metadata = TrackMetadata(
         identity = identity,
-        title = media.title,
-        artist = media.artist,
-        hasTrack = media.hasTrack
+        title = media.title
     )
 
     if (media.hasTrack && wideLayout) {
         Row(
             modifier = modifier,
-            horizontalArrangement = Arrangement.spacedBy(32.dp),
+            horizontalArrangement = Arrangement.spacedBy(sectionSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AlbumArtwork(
                 bitmap = media.artwork,
-                modifier = Modifier
-                    .width(artworkWidth)
-                    .aspectRatio(1.62f)
+                identity = identity,
+                modifier = Modifier.weight(1f, fill = false)
             )
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1.2f),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing)
             ) {
                 TrackMetadataContent(
@@ -71,15 +64,14 @@ internal fun NowPlayingContent(
         Column(
             modifier = modifier
                 .fillMaxHeight()
-                .padding(top = 64.dp, bottom = 8.dp),
+                .padding(bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             AlbumArtwork(
                 bitmap = media.artwork,
-                modifier = Modifier
-                    .width(artworkWidth)
-                    .aspectRatio(1.62f)
+                identity = identity,
+                modifier = Modifier.weight(1f, fill = false)
             )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -99,7 +91,6 @@ internal fun NowPlayingContent(
         }
     } else {
         EmptyPlayerContent(
-            artworkWidth = artworkWidth,
             notificationAccessEnabled = notificationAccessEnabled,
             onOpenNotificationAccess = onOpenNotificationAccess,
             modifier = modifier

@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.CurrentMedia
@@ -97,8 +98,10 @@ internal fun PlaybackControls(
                     Text(
                         text = stringResource(
                             if (isPlaying) R.string.control_pause else R.string.control_play
-                        ),
-                        style = MaterialTheme.typography.titleLarge
+                        ).uppercase(),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFamily = FontFamily.Monospace
+                        )
                     )
                 }
             }

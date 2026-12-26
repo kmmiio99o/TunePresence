@@ -15,9 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
-import dev.zaveqo.tunepresence.R
 import dev.zaveqo.tunepresence.data.CurrentMedia
 import dev.zaveqo.tunepresence.data.MediaTransportActions
 import dev.zaveqo.tunepresence.ui.components.BatteryOptimizationCard
@@ -42,19 +40,16 @@ internal fun HomeScreen(
                 .fillMaxSize()
                 .padding(contentPadding)
         ) {
-            val compact = maxHeight < 620.dp
-            val wideLayout = maxWidth >= 600.dp && maxHeight >= 320.dp
-            val useScroll = compact || LocalDensity.current.fontScale >= 1.4f
-            val artworkWidth = if (wideLayout) {
-                minOf(maxWidth * 0.38f, maxHeight * 0.72f, 320.dp)
-            } else {
-                minOf(
-                    maxWidth - 32.dp,
-                    maxHeight * if (compact) 0.32f else 0.48f,
-                    dimensionResource(R.dimen.now_playing_artwork_size)
-                )
+                val compactWidth = maxWidth < 600.dp
+                val compactHeight = maxHeight < 620.dp
+                val wideLayout = !compactWidth
+                val useScroll = compactHeight || LocalDensity.current.fontScale >= 1.4f
+                val horizontalPadding = if (compactWidth) 16.dp else 24.dp
+                val sectionSpacing = when {
+                    maxWidth >= 840.dp -> 32.dp
+                    wideLayout -> 24.dp
+                    else -> 16.dp
             }
-            val sectionSpacing = if (compact) 16.dp else 24.dp
 
             Column(
                 modifier = Modifier
@@ -69,8 +64,8 @@ internal fun HomeScreen(
                         }
                     )
                     .padding(
-                        horizontal = if (wideLayout) 32.dp else 16.dp,
-                        vertical = if (compact) 8.dp else 12.dp
+                        horizontal = horizontalPadding,
+                        vertical = if (compactHeight) 8.dp else 12.dp
                     )
                     .padding(bottom = 104.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -78,7 +73,6 @@ internal fun HomeScreen(
                 NowPlayingContent(
                     media = media,
                     mediaControls = mediaControls,
-                    artworkWidth = artworkWidth,
                     wideLayout = wideLayout,
                     notificationAccessEnabled = notificationAccessEnabled,
                     onOpenNotificationAccess = onOpenNotificationAccess,
