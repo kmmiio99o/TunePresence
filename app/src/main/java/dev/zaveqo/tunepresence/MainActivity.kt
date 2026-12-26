@@ -22,6 +22,7 @@ import dev.zaveqo.tunepresence.ui.theme.TunePresenceTheme
 class MainActivity : ComponentActivity() {
     private var updateNotificationAction by mutableStateOf<UpdateNotificationAction?>(null)
     private var showLaunchReveal by mutableStateOf(false)
+    private var authorizationPaused = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -62,5 +63,22 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         updateNotificationAction = AppUpdateNotifications.parseAction(this, intent)
         showLaunchReveal = false
+    }
+
+    override fun onPause() {
+        authorizationPaused = DiscordPresencePublisher.status.value.authorizing
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (authorizationPaused) {
+            authorizationPaused = false
+            window.decorView.postDelayed({
+                if (!isFinishing && DiscordPresencePublisher.status.value.authorizing) {
+                    DiscordPresencePublisher.onAuthorizationCancelled()
+                }
+            }, 1_500L)
+        }
     }
 }

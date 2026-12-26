@@ -72,6 +72,7 @@ object DiscordPresencePublisher {
     private val pendingArtworkLookups = mutableSetOf<String>()
     private var lastPresenceSubmission: PresenceSubmission? = null
     private var clearAlreadySubmitted = false
+    private var statusBeforeAuthorization: DiscordPresenceStatus? = null
 
     @Synchronized
     fun initialize(context: Context, activity: Activity? = null) {
@@ -171,9 +172,38 @@ object DiscordPresencePublisher {
         }
     }
 
+    @Synchronized
     fun authorize() {
         if (!initialized || status.value.authorizing) return
+        statusBeforeAuthorization = status.value
+        mutableStatus.value = DiscordPresenceStatus(
+            title = PresenceTitle.AUTHORIZING,
+            detail = PresenceDetail.SIGN_IN,
+            sdkReady = true,
+            authorizing = true
+        )
         DiscordSdkBridge.authorize()
+    }
+
+    @Synchronized
+    internal fun onAuthorizationCancelled() {
+        if (!status.value.authorizing) return
+        val previousStatus = statusBeforeAuthorization
+        statusBeforeAuthorization = null
+        if (previousStatus == null) {
+            mutableStatus.value = DiscordPresenceStatus(
+                title = PresenceTitle.AUTH_REQUIRED,
+                detail = PresenceDetail.SIGN_IN,
+                sdkReady = initialized
+            )
+            return
+        }
+
+        mutableStatus.value = previousStatus
+        if (previousStatus.authorized && (previousStatus.connected || previousStatus.publishing)) {
+            DiscordSdkBridge.connect()
+            publish(MediaPresenceStore.media.value)
+        }
     }
 
     @Synchronized
@@ -362,6 +392,7 @@ object DiscordPresencePublisher {
         }
     }
 
+    @Synchronized
     internal fun onAuthorizationState(
         authorized: Boolean,
         authorizing: Boolean,
@@ -372,6 +403,13 @@ object DiscordPresencePublisher {
             "Authorization state: authorized=$authorized authorizing=$authorizing" +
                 if (message.isBlank()) "" else " message=$message"
         )
+        if (!authorizing && !authorized && statusBeforeAuthorization?.authorized == true) {
+            onAuthorizationCancelled()
+            return
+        }
+        if (!authorizing) {
+            statusBeforeAuthorization = null
+        }
         mutableStatus.value = when {
             authorizing -> DiscordPresenceStatus(
                 title = PresenceTitle.AUTHORIZING,
